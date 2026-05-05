@@ -1,236 +1,181 @@
-# COMP34612 — Stackelberg Pricing Game
+# COMP34612 Stackelberg Pricing Game
 
-A repeated 2-person Stackelberg pricing game where we play as the **leader** (price-setter) against various **followers** (competitors). The goal is to maximise accumulated profit over 30 days.
+This repository contains our leader strategies for the COMP34612 repeated Stackelberg pricing game. We play as the leader, choose a price `u_L` each day, observe the follower response `u_F`, and maximise 30-day accumulated profit for days 101-130.
 
----
+## Game Model
 
-## The Game in a Nutshell
+Leader demand and profit are known:
 
-```
-You (Leader)                          Follower (MK1/MK2/MK3)
-     │                                        │
-     │── announce price u_L ──────────────────>│
-     │                                        │── observes u_L
-     │                                        │── picks price u_F
-     │<───────────── responds with u_F ───────│
-     │                                        │
-     │  Your profit = (u_L - 1) × (100 - 5·u_L + 3·u_F)
-     │
-     └── repeat for 30 days (days 101-130)
+```text
+S_L(u_L, u_F) = 100 - 5u_L + 3u_F
+Profit        = (u_L - 1) * S_L
 ```
 
-- **Days 1–100**: Historical data (provided in `data.xlsx`)
-- **Days 101–130**: Live game — your code sets prices and receives follower responses
+Strategy bounds:
 
----
+- MK1, MK2, MK4, MK5: `u_L >= 1.00`
+- MK3, MK6: `1.00 <= u_L <= 15.00`
 
-## Key Formulas
+MK4, MK5, and MK6 are hidden variants of MK1, MK2, and MK3. The final approach therefore prioritises robust learning, not only public MK1/MK2/MK3 tuning.
 
-| Symbol | Meaning | Formula |
-|--------|---------|---------|
-| `u_L` | Leader's price | Your choice |
-| `u_F` | Follower's price | Their response to `u_L` |
-| `c_L` | Unit cost | £1.00 (fixed) |
-| `S_L` | Sales (demand) | `100 - 5·u_L + 3·u_F` |
-| Profit | Daily profit | `(u_L - 1) × S_L` |
+## Final Submission File
 
-**Strategy space bounds**:
-- MK1, MK2, MK4, MK5: `u_L ∈ [1.00, +∞)`
-- MK3, MK6: `u_L ∈ [1.00, 15.00]`
+The final Bayesian-family submission candidate is:
 
----
-
-## Project Files
-
-### Platform (provided, do not modify)
-
-```
-COMP34612_Student/
-├── comp34612.zip          # Upload this to Colab (don't unzip manually)
-├── comp34612/             # Unzipped platform (auto-extracted by notebook)
-├── data.xlsx              # Historical data: 100 days × 3 followers
-├── engine.py              # Game engine (obfuscated)
-├── followers.py           # Follower logic (obfuscated)
-├── gui.py                 # Simulation GUI (obfuscated)
-├── base_follower.py       # Base follower class (obfuscated)
-├── constants.py           # Game constants (obfuscated)
-├── excel.py               # Data export (obfuscated)
-└── comp34612_project.ipynb  # ⭐ THE SUBMISSION NOTEBOOK
+```text
+submissions/colab_robust_profit_bayesian_leader.py
 ```
 
-### Our Code
+Paste the full file into the Colab notebook's "Your Leader" section. It defines three direct `Leader` subclasses:
 
-```
-src/                       # Our core engine logic (developed locally)
-├── leaders/               # Leader strategy implementations (e.g., rls.py)
-├── followers/             # Mock followers for local testing (Mk4/5/6 simulations)
-├── utils.py               # Shared helpers (demand, profit, clipping)
-├── data_loader.py         # Load historical data
-└── optimisation.py        # Price optimisation routines
-notebooks/                 # Local dev notebooks (EDA, experiments)
-tests/                     # Local simulation tests (e.g., evaluate_rls.py, test_lambda.py)
-submissions/               # Final, monolithic Python files ready to be pasted into Google Colab
-data/                      # Historical and Colab-generated data (.xlsx)
-```
+| Follower | Use this class |
+| --- | --- |
+| MK1 | `RobustProfitBayesianMK1` |
+| MK2 | `RobustProfitBayesianMK2` |
+| MK3 | `RobustProfitBayesianMK3` |
 
----
+The companion explanation is [submissions/colab_robust_profit_bayesian_leader.md](submissions/colab_robust_profit_bayesian_leader.md).
 
-## How the Platform API Works
+## Approaches Implemented
 
-### 1. The Leader Base Class
+### RLS Baseline
 
-Every leader must subclass `Leader` (defined in the notebook):
+Files:
 
-```python
-class Leader:
-    def __init__(self, name, engine):
-        self.name = name
-        self.engine = engine
+- [src/leaders/rls.py](src/leaders/rls.py)
+- [submissions/colab_rls_leader.py](submissions/colab_rls_leader.py)
 
-    def new_price(self, date: int) -> float:
-        """Called each day (101-130). Return your price for today."""
-        pass
+The RLS leader models the follower response as `u_F = a + b u_L`, uses a safe historical prior, explores early live days, then updates with recursive least squares. This fixed an earlier unstable OLS bootstrap issue caused by low historical leader-price variance.
 
-    def get_price_from_date(self, date: int) -> tuple:
-        """Get (leader_price, follower_price) for any past day (1-130).
-        Use this to access historical data or yesterday's result."""
-        return self.engine.exposed_get_price(date)
+### Original Bayesian
 
-    def start_simulation(self):
-        """Called once at the beginning of the 30-day game."""
-        pass
+File:
 
-    def end_simulation(self):
-        """Called once at the end of the 30-day game."""
-        pass
-```
+- [Kareem/colab_bayesian_leader.py](Kareem/colab_bayesian_leader.py)
 
-### 2. Game Flow (what happens when you click "Start Simulation")
+This was the first strong Bayesian baseline. It uses an informed prior, short deterministic exploration, adaptive forgetting, and outlier rejection.
 
-```
-start_simulation() is called
-│
-├── Day 101: new_price(101) → you return u_L
-│             engine runs follower → u_F is recorded
-│             (you can now call get_price_from_date(101) to see u_F)
-│
-├── Day 102: new_price(102) → you return u_L
-│             ...
-│
-└── Day 130: new_price(130) → you return u_L
-              engine runs follower → u_F is recorded
-              end_simulation() is called
-              total profit is calculated
-```
+### Thompson Bayesian
 
-### 3. Accessing Historical Data
+File:
 
-There are **two ways** to get past data:
+- [submissions/colab_thompson_bayesian_leader.py](submissions/colab_thompson_bayesian_leader.py)
 
-**Option A — Via the engine API (during simulation):**
-```python
-def new_price(self, date):
-    # Get yesterday's prices
-    leader_price, follower_price = self.get_price_from_date(date - 1)
+This adds posterior Thompson sampling with a trust region around the posterior-mean optimum. It helped some followers but lost profit on MK1 because continued sampling was too costly over only 30 days.
 
-    # Get any historical day (1-100)
-    l_price, f_price = self.get_price_from_date(42)
+### Adaptive Probe
+
+File:
+
+- [submissions/colab_adaptive_probe_leader.py](submissions/colab_adaptive_probe_leader.py)
+
+This strategy uses short high/low probing and a regularised Bayesian/ridge refit. It performed well on MK2, but the later robust Bayesian portfolio is the preferred Bayesian-family final.
+
+### Rolling CV OLS
+
+File:
+
+- [submissions/colab_rolling_cv_ols_leader.py](submissions/colab_rolling_cv_ols_leader.py)
+
+This is a live rolling OLS experiment with cross-validated window selection. It achieved the best public MK1 result among our methods, but was weak on MK2 in our implementation and is not the final Bayesian submission.
+
+### Robust Profit Bayesian
+
+Files:
+
+- [submissions/colab_robust_profit_bayesian_leader.py](submissions/colab_robust_profit_bayesian_leader.py)
+- [submissions/colab_robust_profit_bayesian_leader.md](submissions/colab_robust_profit_bayesian_leader.md)
+
+This is the current final Bayesian-family approach. It keeps a regularised Bayesian response model, filters historical outliers, rejects large live prediction errors, clips slopes, and selects prices using a risk-adjusted local profit search. It packages the best Bayesian-only variants for MK1, MK2, and MK3.
+
+## Results Tracking
+
+Actual Colab results are recorded in:
+
+```text
+COLAB_RESULTS.md
 ```
 
-**Option B — From `data.xlsx` (for pre-training):**
-```python
-import pandas as pd
-df = pd.read_excel("data.xlsx", sheet_name=None)  # dict of DataFrames
-# Sheets: 'MK1', 'MK2', 'MK3'
-# Columns: 'Day', 'Leader Price', 'Follower Price'
+Best measured Bayesian-only portfolio:
+
+| Follower | Class | Profit |
+| --- | --- | ---: |
+| MK1 | `RobustProfitBayesianMK1` | 28845.453687 |
+| MK2 | `RobustProfitBayesianMK2` | 31601.666129 |
+| MK3 | `RobustProfitBayesianMK3` | 16031.734943 |
+| Total |  | 76478.854759 |
+
+## Project Structure
+
+```text
+src/                 Local Python modules and reusable strategy code
+src/leaders/         Local leader implementations
+tests/               Unit tests, evaluation scripts, robustness harness
+submissions/         Monolithic Colab-ready leader files
+visuals/             Presentation figure generator and generated images
+data/                Colab-generated or historical experiment outputs
+notebooks/           EDA and development notebooks
+COMP34612_Student/   Provided game platform files
 ```
 
-### 4. Example: A Simple Leader
+Treat `COMP34612_Student/` as supplied platform material.
 
-```python
-class SimpleLeader(Leader):
-    def __init__(self, name, engine):
-        super().__init__(name, engine)
+## Development Commands
 
-    def new_price(self, date: int):
-        return 1.5 + random.random() * 0.1  # random price ~£1.50
-```
-
-### 5. Registering Your Leader
-
-After defining your class, the notebook calls:
-```python
-engine = Engine()
-app = GUI(engine, Leader, group_num)
-```
-The GUI auto-discovers all `Leader` subclasses and shows them in a dropdown.
-
----
-
-## How to Run
-
-### On Google Colab (required for submission)
-
-1. Open `comp34612_project.ipynb` on [Google Colab](https://colab.research.google.com)
-2. Upload `comp34612.zip` (do **not** unzip)
-3. Run the "Install and Import" cells
-4. Open the `submissions/` folder in our repository.
-5. Copy the entire contents of `colab_rls_leader.py` (or your chosen leader) and paste it into a new cell in Colab.
-6. Run the cell, then run the GUI cell. Select your leader and start the simulation!
-
-### Locally (for development)
+Set up the environment:
 
 ```bash
-# Set up Python environment
 uv sync
-
-# Run mathematical evaluations and simulations
-uv run python tests/evaluate_rls.py
-uv run python tests/test_lambda.py
-
-# Work in notebooks
-uv run jupyter lab
 ```
 
-> ⚠️ The simulation engine **cannot run locally** (PyArmor-obfuscated + Colab-specific).
-> Develop and test your learning/optimisation logic locally, then paste into the Colab notebook.
+Run unit tests:
 
----
+```bash
+uv run pytest
+```
 
-## Followers
+Run the local RLS mock evaluation:
 
-| Name | Strategy Space | Hidden Variant | Notes |
-|------|---------------|----------------|-------|
-| MK1 | `[1, +∞)` | MK4 (similar) | Unknown reaction function |
-| MK2 | `[1, +∞)` | MK5 (similar) | Unknown reaction function |
-| MK3 | `[1, 15]` | MK6 (similar) | Bounded price range |
+```bash
+uv run python tests/evaluate_rls.py
+```
 
-- MK4/5/6 are **hidden** — tested during marking only
-- They have "slightly changed parameters" from MK1/2/3
-- Your code must **generalise** (no hardcoding specific to MK1–3)
+Run Bayesian-family robustness stress tests:
 
----
+```bash
+uv run python tests/robustness_bayesian.py
+```
 
-## Assessment
+Generate presentation visuals:
 
-| Component | Weight |
-|-----------|--------|
-| Presentation (Week 11) | 40% of project |
-| Written materials | 10% of project |
-| **Code performance** (accumulated profit) | **50% of project** |
+```bash
+uv run python visuals/make_figures.py
+```
 
-Performance is averaged across (MK1+MK4), (MK2+MK5), (MK3+MK6), compared to the best possible profit.
+## Presentation Visuals
 
-**Constraints**: 10-minute execution time limit, free Google Colab, no exotic dependencies.
+Presentation figures live in:
 
----
+```text
+visuals/generated/
+```
 
-## Project Status
+The generator [visuals/make_figures.py](visuals/make_figures.py) creates PNG and SVG versions of:
 
-✅ **Approach 1 Completed: Recursive Least Squares (RLS) Leader**
-* Discovered via Colab probes that Mk1, Mk2, and Mk3 have hidden linear reaction functions (historically masked by poor exploration).
-* Devised a monolithic `RLSLeader` that deliberately explores for 5 days, mathematically locks onto the hidden function using a heavily defensive `lambda = 0.90` short-term memory, and exploits the followers perfectly using Stackelberg calculus.
-* **Profit Achieved:** ~£75,870 across Mk1, Mk2, and Mk3 in under 0.05 seconds of execution time.
+- total profit comparison across our methods;
+- per-follower profit comparison;
+- robust Bayesian improvement waterfall;
+- iteration progress;
+- robustness lower-tail summary;
+- robust profit Bayesian algorithm flow.
 
-🚀 **Next Steps:**
-* Finding and designing **Approach 2**, comparing it against RLSLeader.
+## Colab Usage
+
+1. Open the provided `comp34612_project.ipynb` in Google Colab.
+2. Upload `comp34612.zip` when prompted by the notebook.
+3. Run the setup/import cells.
+4. Paste the full contents of `submissions/colab_robust_profit_bayesian_leader.py` into a new code cell.
+5. Run the cell.
+6. Select the matching leader class for MK1, MK2, or MK3 in the GUI.
+
+No external dependencies beyond the Colab/project environment are required.

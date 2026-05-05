@@ -3,32 +3,29 @@ from src.optimisation import rls_optimal_price
 from src.data_loader import load_historical_data
 
 
-def _fit_rls_from_history(follower_name: str):
+def _init_prior_from_history(follower_name: str):
     """
-    Bootstrap the RLS model using plain OLS on historical data.
-    Uses equal weights (no exponential decay) for a reliable initial estimate.
-    Returns (theta, P, sigma). Falls back to a blank prior if no data found.
+    Build a safe starting prior from historical data.
+
+    Historical leader prices have very low variance, so the reaction slope is
+    not identifiable from the first 100 days. Start with b=0 and let the
+    exploration schedule estimate it during the live game.
     """
     df = load_historical_data(follower_name)
     if len(df) > 0:
-        x = df["Leader's Price"].values
         y = df["Follower's Price"].values
-        # Robust outlier filter
         median_y = np.median(y)
         mad = np.median(np.abs(y - median_y))
-        mask = np.abs(y - median_y) < (5 * mad + 1e-6)
-        x_clean, y_clean = x[mask], y[mask]
-        X_mat = np.column_stack([np.ones_like(x_clean), x_clean])
-        # Plain OLS — equal weights, stable over all 100 days
-        XT_X = X_mat.T @ X_mat
-        if np.linalg.cond(XT_X) > 1e10:
-            XT_X += np.eye(2) * 1e-6
-        theta = np.linalg.inv(XT_X) @ (X_mat.T @ y_clean.reshape(-1, 1))
-        P = np.linalg.inv(XT_X)
-        sigma = max(np.std(y_clean - (X_mat @ theta).flatten()), 0.05)
-        return theta, P, sigma
-    # Blank prior fallback
-    return np.array([[2.0], [0.0]]), np.eye(2) * 10.0, 1.0
+        y_clean = y[np.abs(y - median_y) < (5 * mad + 1e-6)]
+        a_init = np.mean(y_clean)
+        sigma_init = max(np.std(y_clean), 0.05)
+    else:
+        a_init = 2.0
+        sigma_init = 1.0
+
+    theta = np.array([[a_init], [0.0]])
+    P = np.eye(2) * 10.0
+    return theta, P, sigma_init
 
 
 class RLSLeaderUnbound:
@@ -45,7 +42,7 @@ class RLSLeaderUnbound:
         self.sigma = 1.0
 
     def start_simulation(self):
-        self.theta, self.P, self.sigma = _fit_rls_from_history("Mk1")
+        self.theta, self.P, self.sigma = _init_prior_from_history("Mk1")
 
     def get_price_from_date(self, date: int):
         if hasattr(self.engine, 'exposed_get_price'):
