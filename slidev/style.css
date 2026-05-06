@@ -151,9 +151,18 @@
   letter-spacing: 0.01em;
 }
 
+.slidev-layout thead th,
+.slidev-layout thead th *,
 .slidev-layout thead th strong,
-.slidev-layout thead th em {
-  color: #ffffff;
+.slidev-layout thead th em,
+.slidev-layout thead th code,
+.slidev-layout thead th .katex,
+.slidev-layout thead th .katex .mord,
+.slidev-layout thead th .katex .mathnormal,
+.slidev-layout thead th .katex .mbin,
+.slidev-layout thead th .katex .mrel,
+.slidev-layout thead th .katex .mop {
+  color: #ffffff !important;
 }
 
 .slidev-layout tbody td {

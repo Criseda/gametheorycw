@@ -215,3 +215,6 @@ slidev/dist/
 
 # external-group reference (not for repo)
 otherTeam'sdata.jpg
+
+# tool-generated
+CLAUDE.md

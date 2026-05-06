@@ -143,14 +143,14 @@ All three are **linear** + **memoryless beyond the previous round** → Bayesian
 </div>
 
 <!--
-Aditya. The probe is what unlocked everything. R² near 1 for Mk1/Mk2 means the linear model is the right model. Mk3's lower R² is mostly because b≈0 makes the fit dominated by noise.
+Kareem. The probe is what unlocked everything and feeds straight into the Bayesian model class. R² near 1 for Mk1/Mk2 means the linear model is the right model. Mk3's lower R² is mostly because b≈0 makes the fit dominated by noise.
 -->
 
 ---
 
-# Bayesian Profit-Aware Leader (1/3): Architecture
+# Bayesian Profit-Aware Leader
 
-<div grid="~ cols-2 gap-6" class="text-sm mt-2">
+<div grid="~ cols-2 gap-5" class="text-xs mt-2">
 
 <div>
 
@@ -167,20 +167,14 @@ $$
 P_0 = \mathrm{diag}(1, 2)
 $$
 
-- $a$: median + 5·MAD-filtered historical mean
-- $b = 0.4$: midpoint of probe range $[0.04, 0.81]$
-
-</div>
-
-<div>
+$a$ = median + 5·MAD-filtered historical mean. $b_0 = 0.4$ = midpoint of probe range.
 
 **Posterior update** (Kalman / RLS, forgetting $\lambda$)
 
 $$
 \begin{aligned}
-e_t &= u_F^{(t)} - x_t^\top \theta_{t-1} \\
-K_t &= \tfrac{P_{t-1} x_t}{\lambda + x_t^\top P_{t-1} x_t} \\
-\theta_t &= \theta_{t-1} + K_t e_t, \quad x_t = [1, u_L^{(t)}]^\top
+e_t &= u_F^{(t)} - x_t^\top \theta_{t-1}, \quad x_t = [1, u_L^{(t)}]^\top \\
+K_t &= \tfrac{P_{t-1} x_t}{\lambda + x_t^\top P_{t-1} x_t}, \quad \theta_t = \theta_{t-1} + K_t e_t
 \end{aligned}
 $$
 
@@ -188,67 +182,39 @@ Closed-form, $\mathcal{O}(1)$ per day.
 
 </div>
 
-</div>
+<div>
 
-<!--
-Kareem. Standard Bayesian linear regression. The two design choices that earn marks: (1) informed prior pulled from history+probe, not zero; (2) forgetting factor λ to handle drift.
--->
+**Three robustness mechanisms** (each tied to a failure mode):
 
----
-class: text-sm
----
+<div class="border rounded p-2 mt-1">
 
-# Bayesian Profit-Aware Leader (2/3): Robustness
-
-Three mechanisms, each tied to a specific failure mode:
-
-<div grid="~ cols-3 gap-3" class="mt-3">
-
-<div class="border rounded p-3">
-
-**Adaptive forgetting** $\lambda \in [0.88, 0.99]$
-
-Tighten when residuals small (trust model); loosen on surprises (adapt fast).
-
-`bayesian.py:94`
+**Adaptive $\lambda \in [0.88, 0.99]$** — tighten on small residuals, loosen on surprises. `bayesian.py:94`
 
 </div>
 
-<div class="border rounded p-3">
+<div class="border rounded p-2 mt-2">
 
-**Predictive-distribution outlier gate**
-
-Reject $u_F$ if $|e_t| > 4 \sigma_{\text{pred}}$, with $\sigma_{\text{pred}}^2 = \sigma^2(1 + x_t^\top P x_t)$.
-
-Catches Mk2's £50 spike. `bayesian.py:78`
+**Predictive-distribution outlier gate** — reject if $|e_t| > 4 \sigma_{\text{pred}}$, $\sigma_{\text{pred}}^2 = \sigma^2(1 + x_t^\top P x_t)$. Catches the £50 Mk2 spike. `bayesian.py:78`
 
 </div>
 
-<div class="border rounded p-3">
+<div class="border rounded p-2 mt-2">
 
-**Short exploration (3 days)**
-
-Offsets $\{0, +4, -3\}$ for days 101-103. 3 probe days vs RLS's 5 → 2 extra days at $u_L^\star$.
-
-`bayesian.py:111`
+**Short 3-day exploration** with offsets $\{0, +4, -3\}$ — 2 extra days at $u_L^\star$ vs RLS's 5-day probe. `bayesian.py:111`
 
 </div>
 
 </div>
-
-<div class="mt-3 text-xs opacity-75">
-
-Together: start near-optimal, react to drift, survive outliers; no manual intervention.
 
 </div>
 
 <!--
-Kareem. Each mechanism is independent: adaptive λ for stationary drift, outlier gate for spikes, short exploration for sample-efficiency. Together: defence in depth.
+Kareem. Standard Bayesian linear regression with three robustness layers: informed prior (history+probe), forgetting factor for drift, outlier gate for spikes. Defence in depth.
 -->
 
 ---
 
-# Bayesian Profit-Aware Leader (3/3): Closed-Form Vertex
+# Closed-Form Stackelberg Vertex
 
 <div grid="~ cols-2 gap-6" class="text-sm mt-2">
 
@@ -386,108 +352,49 @@ Coursework permits a "Multiple Leaders Approach" (`cwmanual.pdf` p.2). Our final
 class: text-sm
 ---
 
-# Robust Profit Bayesian: Pipeline
+# How We Got Here: Pipeline & Iteration
 
-<img src="/figures/06_algorithm_flow.png" class="w-full max-h-80 mx-auto mt-2"/>
-
-<div class="mt-3 text-xs opacity-75">
-
-Each follower gets a robust historical prior (median + MAD outlier filter), live Bayesian refit with prior shrinkage and slope clipping, and a **profit-aware local price search** that scores nearby candidates by expected profit, posterior risk, demand fragility, and recently-realised live profits, instead of blindly taking the closed-form vertex.
-
-</div>
-
----
-class: text-sm
----
-
-# Iteration Story: How We Got Here
-
-<div grid="~ cols-2 gap-3" class="mt-2">
+<div grid="~ cols-2 gap-3" class="text-xs mt-2">
 
 <div>
 
-**Progress over rounds**: each iteration added a principled component, not just another tuned parameter.
+**Progress over rounds** — each iteration added a principled component, not just a tuned parameter:
 
-<img src="/figures/04_iteration_progress.png" class="w-full max-h-56"/>
+<img src="/figures/04_iteration_progress.png" class="w-full max-h-44"/>
+
+**Where the +£258 came from**:
+
+<img src="/figures/03_bayesian_improvement_waterfall.png" class="w-full max-h-40"/>
 
 </div>
 
 <div>
 
-**Where the +£258 came from** (per follower) vs original Bayesian baseline:
+**Pipeline** (per-follower, daily):
 
-<img src="/figures/03_bayesian_improvement_waterfall.png" class="w-full max-h-56"/>
+<img src="/figures/06_algorithm_flow.png" class="w-full max-h-44"/>
+
+**Mock harness** (`tests/experiments/_harness.py`) — replays probe-discovered linear reactions with calibrated noise. **30-day run &lt;0.05 s**, 30-seed MC &lt;1.5 s. Enabled the **3,795-simulation** A/B + λ-sweep + perturbation grid in ~3 min locally — equivalent to ~30 hr of Colab quota.
 
 </div>
 
 </div>
 
-<div class="mt-2 text-xs opacity-75">
+<div class="mt-1 text-xs opacity-75">
 
-Original Bayesian £76,221 → Profit-aware local search adds £142 → Robust prior refit + outlier rejection adds £116 → **Robust Profit Bayesian £76,479**. Source: `COLAB_RESULTS.md` (live Colab measurements 2026-05-05).
+£76,221 (Bayesian) → +£142 profit-aware local search → +£116 robust prior refit + outlier rejection → **£76,479** (Robust Profit Bayesian). Live Colab, `COLAB_RESULTS.md` 2026-05-05.
 
 </div>
 
 <!--
-Laurentiu. The shared learning machinery (Kalman update, outlier gate, closed-form vertex) is identical to the Bayesian leader; what changes is only the per-follower hyper-parameter set. Three classes, ~70 LOC total.
--->
-
----
-
-# Software Engineering: Mock Simulation Harness
-
-<div grid="~ cols-2 gap-6" class="text-sm mt-2">
-
-<div>
-
-**`tests/experiments/_harness.py`**
-
-Replays probe-discovered linear reactions with calibrated Gaussian noise. Optionally injects Day-115 spike for Mk2.
-
-- Single 30-day run: **&lt;0.05 s**
-- 30-seed Monte Carlo: &lt;1.5 s
-
-```python
-class MockEngine:
-    def react(self, u_L, date):
-        a, b, σ, cap = self.params
-        if self.spike and date == 115:
-            return 50.0
-        u_F = a + b * u_L + rng.normal(0, σ)
-        return clip(u_F, 1.0, cap)
-```
-
-</div>
-
-<div>
-
-**Dev loop**
-
-```bash
-edit leader → uv run python -m \
-  tests.experiments.run_all → \
-  inspect plots → ship to Colab
-```
-
-**What it enabled**
-
-- 3,795 simulations (A/B + λ + perturbation) → ~3 min locally.
-- Same on Colab → ~30 hr of quota.
-- Every λ, exploration, σ-gate tested without quota.
-
-</div>
-
-</div>
-
-<!--
-Laurentiu. We could not have run any of the next two slides' experiments on Colab. The harness is the unsung hero of the project.
+Laurentiu. The harness was the unsung hero — without it we could not have iterated through 8 variants on Colab's 10-min budget. The pipeline diagram shows what every variant shares: prior → Bayesian update → profit-aware local search → price.
 -->
 
 ---
 class: text-sm
 ---
 
-# Experiments (1/3): Live Colab A/B
+# Experiments (1/2): Live Colab A/B
 
 <div grid="~ cols-2 gap-3" class="mt-2">
 
@@ -516,77 +423,57 @@ class: text-sm
 </div>
 
 <!--
-Aditya. The headline: all three leaders are within £100 of each other. RLS warm-starts at probe-truth; that's the upper bound. Our Bayesian leader matches it from the historical mean prior, which is what's realistic.
+Laurentiu. The headline: all three leaders are within £100 of each other. RLS warm-starts at probe-truth; that's the upper bound. Our Bayesian leader matches it from the historical mean prior, which is what's realistic.
 -->
 
 ---
 class: text-sm
 ---
 
-# Experiments (2/3): Per-Follower & Outlier Robustness
+# Experiments (2/2): Robustness
 
-<div grid="~ cols-2 gap-3" class="mt-2">
+<div grid="~ cols-3 gap-2" class="mt-2 text-xs">
 
 <div>
 
-**Per-follower comparison**: 4 main methods, live Colab.
+**Per-follower** (live Colab):
 
-<img src="/figures/02_per_follower_profit.png" class="w-full max-h-56"/>
+<img src="/figures/02_per_follower_profit.png" class="w-full max-h-40"/>
 
-Robust Profit Bayesian wins on MK2 and MK3; Rolling CV OLS edges MK1 by £91 (within noise).
+Robust Profit Bayesian wins MK2 and MK3.
 
 </div>
 
 <div>
 
-**Outlier robustness**: Day-115 £50 spike on Mk2 (mock harness, 30 seeds).
+**Outlier**: Day-115 £50 Mk2 spike (mock, 30 seeds):
 
-<img src="/figures/exp1_outlier_robustness.png" class="w-full max-h-56"/>
+<img src="/figures/exp1_outlier_robustness.png" class="w-full max-h-40"/>
 
-All three leaders absorb cleanly; Day 116+ returns to ~£1,000/day. The 4 σ predictive-distribution gate catches the spike.
+4 σ predictive gate absorbs the spike — Day 116+ returns to ~£1,000/day.
 
 </div>
+
+<div>
+
+**Hidden followers** ($\Delta a \in \pm 0.5$, $\Delta b \in \pm 0.2$, 225 cells):
+
+<img src="/figures/exp3_perturbation_heatmap.png" class="w-full max-h-40"/>
+
+Smooth degradation, no cliff. MK4/5/6 won't surprise us.
+
+</div>
+
+</div>
+
+<div class="mt-2 text-xs opacity-75">
+
+P10 stress test: selected robust variant ≥ baseline on every follower (`tests/robustness_bayesian.py`). MK4/5/6 are defined as slight parameter changes of MK1/2/3 — exactly the perturbation regime above.
 
 </div>
 
 <!--
-Aditya. Convergence plot is the visual evidence for parabolic flatness: Bayesian plateaus biased, yet profit matches RLS. Outlier plot validates the predictive-distribution gate.
--->
-
----
-class: text-sm
----
-
-# Experiments (3/3): Hidden-Follower Robustness
-
-MK4/5/6 are slight parameter changes of MK1/2/3, exactly the perturbation regime we test.
-
-<div grid="~ cols-2 gap-3" class="mt-2">
-
-<div>
-
-**P10 stress test** (`tests/robustness_bayesian.py --seeds 8`). 10th-percentile profit across MK4/5/6-like perturbations:
-
-<img src="/figures/05_robustness_p10.png" class="w-full max-h-56"/>
-
-Selected robust variant ≥ baseline on all three followers; no regression in the worst-case tail.
-
-</div>
-
-<div class="text-xs">
-
-**Perturbation grid** ($\Delta a \in \pm 0.5$, $\Delta b \in \pm 0.2$, 225 cells, mock harness):
-
-<img src="/figures/exp3_perturbation_heatmap.png" class="w-full max-h-56"/>
-
-Smooth degradation, no cliff. Confirms the leader doesn't fail catastrophically on hidden followers within this perturbation envelope.
-
-</div>
-
-</div>
-
-<!--
-Aditya. The λ heatmap looks "boring"; that's the point: it shows the parameter doesn't matter under stationary noise. Perturbation grid is what gives us confidence on the hidden Mk4/5/6.
+Laurentiu. Per-follower confirms the leader generalises; outlier plot validates the σ-gate; perturbation grid is the insurance policy on the hidden Mk4/5/6.
 -->
 
 ---
@@ -619,7 +506,7 @@ Beyond-the-baseline components we built. The four load-bearing ones are marked �
 </div>
 
 <!--
-Andrew. We list nine extras to show the breadth of the work; the top four are the load-bearing ones.
+Aditya. We list nine extras to show the breadth of the work; the top four are the load-bearing ones.
 -->
 
 ---
@@ -643,7 +530,7 @@ One sentence per paper, naming the design choice it informed.
 </div>
 
 <!--
-Kareem. Five papers, each tied to a single design decision. No bare lists.
+Aditya. Five papers, each tied to a single design decision. No bare lists.
 -->
 
 ---
@@ -691,5 +578,5 @@ Group 21 · Andrew Robertson · Aditya Shah · Laurentiu-Cristian Preda · Karee
 </div>
 
 <!--
-Andrew. Closes. Submission is the simpler 2-class Bayesian. Follower-specific is in the deck for the understanding mark, not for production. Performance is at or near the achievable ceiling.
+Aditya. Closes. Submission is the Robust Profit Bayesian trio. Performance is at or near the achievable ceiling, with smooth degradation across the perturbation envelope.
 -->
