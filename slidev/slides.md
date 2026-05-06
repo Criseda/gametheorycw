@@ -98,7 +98,7 @@ class: text-sm
 
 **Phase 3: Iterative model search.** We measured *eight* Bayesian-family variants on the live Colab engine: RLS → Bayesian → Profit Bayesian → Profit Bayesian Experiments (1, 2) → **Robust Profit Bayesian** (final). Each iteration added principled regularisation, not over-fitting. Final +£258 over the original Bayesian baseline.
 
-**SE.** Mock harness for fast offline iteration; final numbers verified on live Colab.
+**Software engineering.** Custom mock harness for fast offline iteration; final numbers verified on live Colab.
 
 <!--
 Andrew. Three phases: EDA showed the data was misleading; probe revealed the truth; we built two complementary leaders. SE harness was the force multiplier.
