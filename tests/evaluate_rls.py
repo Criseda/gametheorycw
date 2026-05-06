@@ -33,17 +33,23 @@ class MockEngine:
         return self.history.get(date, None)
         
     def simulate_follower_reaction(self, u_L, date):
-        """Simulate how the follower reacts to our price."""
-        # For Mk1/2/3, we know they basically just pull from a distribution
-        # Let's just return a random draw from their historical distribution
-        # For Mk2, let's inject a sudden spike on day 115 just to test robust rejection!
-        
+        """Simulate follower reaction using probe-discovered linear reaction functions."""
+        # True reaction functions discovered via Colab probe experiments:
+        #   Mk1: u_F = 2.02 + 0.75*u_L  (R²=0.998, noise std≈0.20)
+        #   Mk2: u_F = 1.63 + 0.81*u_L  (R²=1.000, noise std≈0.30) + Day 35-type spike
+        #   Mk3: u_F = 1.92 + 0.04*u_L  (R²=0.668, noise std≈0.07, capped at £15)
+        params = {
+            "Mk1": (2.02, 0.75, 0.20, float('inf')),
+            "Mk2": (1.63, 0.81, 0.30, float('inf')),
+            "Mk3": (1.92, 0.04, 0.07, 15.0),
+        }
+        a, b, noise_std, cap = params[self.follower_name]
+
         if self.follower_name == "Mk2" and date == 115:
-            return 50.0 # OUTLIER ATTACK!
-            
-        # Normal noise
-        u_F = max(1.0, np.random.normal(self.mean_f, self.std_f))
-        return u_F
+            return 50.0  # OUTLIER ATTACK!
+
+        u_F = a + b * u_L + np.random.normal(0, noise_std)
+        return float(np.clip(u_F, 1.0, cap))
 
 def run_evaluation(follower_name):
     print(f"\n{'='*60}")

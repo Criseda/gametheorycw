@@ -1,0 +1,344 @@
+/* ─────────────────────────────────────────────────────────────────────
+   Group 21 — custom theme.
+   Palette: white base · deep navy primary · coral / teal / amber accents.
+   Inspired by Trade Desk's editorial-tech look — turned up.
+   ───────────────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.slidev-layout,
+.slidev-layout p,
+.slidev-layout li,
+.slidev-layout td,
+.slidev-layout th,
+.slidev-layout div {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3,
+.slidev-layout h4 {
+  font-family: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.slidev-layout pre,
+.slidev-layout code,
+.slidev-layout .mono {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+}
+
+:root {
+  --c-navy:        #061734;
+  --c-navy-soft:   #15315A;
+  --c-navy-deep:   #030E22;
+  --c-coral:       #F4A0AB;
+  --c-coral-soft:  #F8C2C9;
+  --c-teal:        #14A19A;
+  --c-teal-soft:   #4FC3BD;
+  --c-amber:       #F4A93C;
+  --c-amber-soft:  #FFD27A;
+  --c-purple:      #7251B8;
+  --c-ink:         #1F2937;
+  --c-muted:       #6B7280;
+  --c-card:        #F7F9FC;
+  --c-card-border: #E5EAF2;
+
+  --slidev-theme-primary: var(--c-coral);
+  --slidev-theme-accents-yellow: var(--c-amber);
+  --slidev-theme-accents-teal: var(--c-teal);
+}
+
+/* ─── base layout ─── */
+.slidev-layout {
+  background:
+    linear-gradient(135deg, rgba(247,249,252,0) 0%, rgba(247,249,252,0.6) 100%),
+    #ffffff;
+  color: var(--c-ink);
+  position: relative;
+}
+
+/* Subtle decorative corner accent on every slide */
+.slidev-layout::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--c-teal) 0%, var(--c-amber) 100%);
+  opacity: 0.7;
+}
+
+.slidev-layout::after {
+  content: "Group 21";
+  position: absolute;
+  bottom: 1rem;
+  right: 1.25rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  font-weight: 600;
+}
+
+/* ─── headings ─── */
+.slidev-layout h1 {
+  color: var(--c-navy);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  position: relative;
+  padding-left: 1rem;
+  border-left: 4px solid var(--c-amber);
+  margin-bottom: 1rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  padding-right: 0.5rem;
+  display: inline-block;
+}
+
+.slidev-layout h2,
+.slidev-layout h3,
+.slidev-layout h4 {
+  color: var(--c-navy);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.slidev-layout h2 {
+  border-bottom: 2px solid var(--c-card-border);
+  padding-bottom: 0.25rem;
+}
+
+.slidev-layout strong {
+  color: var(--c-navy);
+  font-weight: 800;
+}
+
+.slidev-layout em {
+  color: var(--c-teal);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.slidev-layout a {
+  color: var(--c-coral);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+/* ─── tables ─── */
+.slidev-layout table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.9em;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 39, 72, 0.06);
+}
+
+.slidev-layout thead th {
+  background: linear-gradient(135deg, var(--c-navy) 0%, var(--c-navy-soft) 100%);
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  letter-spacing: 0.01em;
+}
+
+.slidev-layout thead th strong,
+.slidev-layout thead th em {
+  color: #ffffff;
+}
+
+.slidev-layout tbody td {
+  padding: 0.4rem 0.8rem;
+  border-bottom: 1px solid var(--c-card-border);
+}
+
+.slidev-layout tbody tr:nth-child(even) {
+  background: var(--c-card);
+}
+
+.slidev-layout tbody tr:hover {
+  background: rgba(240, 107, 122, 0.02);
+}
+
+/* Highlight the last (totals) row of any table — amber instead of pink */
+.slidev-layout tbody tr:last-child {
+  background: rgba(244, 169, 60, 0.05);
+  border-top: 2px solid var(--c-amber);
+  font-weight: 600;
+}
+
+/* ─── code ─── */
+.slidev-layout code:not(pre code) {
+  background: rgba(20, 161, 154, 0.10);
+  color: var(--c-teal);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.85em;
+  border: 1px solid rgba(20, 161, 154, 0.25);
+  font-weight: 500;
+}
+
+.slidev-layout pre {
+  background: #0d1117 !important;
+  border-radius: 8px;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.78em;
+  border: 1px solid #21262d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* Force a light foreground for any token Shiki leaves unstyled */
+.slidev-layout pre,
+.slidev-layout pre code {
+  color: #e6edf3;
+}
+
+/* ─── cards (the bordered boxes) ─── */
+/* Default: coral stripe.
+   Rotate teal / amber on subsequent siblings within the same parent for visual variety. */
+.slidev-layout .border {
+  border: 1px solid var(--c-card-border) !important;
+  background: var(--c-card);
+  border-top: 4px solid var(--c-coral) !important;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 39, 72, 0.06);
+  transition: transform 0.15s ease;
+}
+
+.slidev-layout .border:nth-child(3n+2) {
+  border-top-color: var(--c-teal) !important;
+}
+
+.slidev-layout .border:nth-child(3n+3) {
+  border-top-color: var(--c-amber) !important;
+}
+
+/* ─── blockquotes ─── */
+.slidev-layout blockquote {
+  border-left: 4px solid var(--c-teal);
+  background: linear-gradient(90deg, rgba(20,161,154,0.10) 0%, rgba(20,161,154,0) 100%);
+  padding: 0.5rem 1rem;
+  color: var(--c-navy);
+  font-style: normal;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ─── title slide cover ─── */
+.slidev-layout.text-center {
+  background:
+    radial-gradient(ellipse at top right, rgba(240,107,122,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse at bottom left, rgba(20,161,154,0.08) 0%, transparent 60%),
+    linear-gradient(135deg, var(--c-navy-deep) 0%, var(--c-navy) 60%, var(--c-navy-soft) 100%);
+  color: #ffffff;
+}
+
+.slidev-layout.text-center h1 {
+  color: #ffffff;
+  border-left: none;
+  padding-left: 0;
+  background: none;
+  font-size: 2.8em;
+  line-height: 1.1;
+  margin-top: 0.5em;
+  display: inline-block;
+  position: relative;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.slidev-layout.text-center h1::after {
+  content: "";
+  display: block;
+  width: 6rem;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c-teal) 0%, var(--c-amber) 100%);
+  margin: 0.6em auto 0;
+  border-radius: 2px;
+}
+
+.slidev-layout.text-center h2 {
+  color: var(--c-amber-soft);
+  font-weight: 500;
+  font-size: 1.25em;
+  margin-top: 0.5rem;
+  border-bottom: none;
+}
+
+.slidev-layout.text-center::before {
+  background: linear-gradient(90deg, var(--c-teal) 0%, var(--c-amber) 100%);
+  height: 5px;
+  width: 100px;
+  opacity: 0.85;
+}
+
+.slidev-layout.text-center::after {
+  color: rgba(255,255,255,0.6);
+}
+
+/* Body small-print on title slide */
+.slidev-layout.text-center .opacity-75,
+.slidev-layout.text-center .opacity-50 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.slidev-layout.text-center strong {
+  color: #ffffff;
+  background: none;
+}
+
+/* ─── lists ─── */
+.slidev-layout ul > li::marker {
+  color: var(--c-coral);
+}
+
+.slidev-layout ol > li::marker {
+  color: var(--c-coral);
+  font-weight: 700;
+}
+
+/* Stars (★) glow */
+.slidev-layout :is(li, p):has(> :first-child:matches("★")) {
+  background: rgba(244, 169, 60, 0.08);
+}
+
+/* ─── math ─── */
+.slidev-layout .katex {
+  color: var(--c-navy);
+}
+
+.slidev-layout .katex-display {
+  background: linear-gradient(135deg, rgba(15,39,72,0.04) 0%, rgba(20,161,154,0.04) 100%);
+  padding: 0.75rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--c-teal);
+}
+
+/* ─── images ─── */
+.slidev-layout img {
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(15, 39, 72, 0.10);
+}
+
+/* ─── final-verdict slide special-case (horizontal centered text) ─── */
+.slidev-layout .text-center.text-sm {
+  background: linear-gradient(90deg, rgba(240,107,122,0.02) 0%, rgba(244,169,60,0.03) 50%, rgba(20,161,154,0.03) 100%);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--c-coral);
+  border-right: 3px solid var(--c-teal);
+}
+
+/* ─── mermaid ─── */
+.slidev-layout .mermaid {
+  font-family: inherit;
+  background: transparent !important;
+}

@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stackelberg Pricing — How It Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --c-navy:        #061734;
+    --c-navy-soft:   #15315A;
+    --c-coral:       #F4A0AB;
+    --c-coral-soft:  #F8C2C9;
+    --c-teal:        #14A19A;
+    --c-teal-soft:   #4FC3BD;
+    --c-amber:       #F4A93C;
+    --c-amber-soft:  #FFD27A;
+    --c-purple:      #7251B8;
+    --c-ink:         #1F2937;
+    --c-muted:       #6B7280;
+    --c-card:        #F7F9FC;
+    --c-card-border: #E5EAF2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--c-ink);
+    background:
+      linear-gradient(180deg, #ffffff 0%, #FAFBFD 100%);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 1.5rem; }
+  h1, h2, h3, h4 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--c-navy);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin-top: 0;
+  }
+  h1 { font-weight: 800; font-size: 2.4rem; }
+  h2 {
+    font-weight: 700;
+    font-size: 1.7rem;
+    border-left: 4px solid var(--c-amber);
+    padding-left: 0.8rem;
+    margin-top: 0;
+  }
+  h3 { font-weight: 700; font-size: 1.2rem; color: var(--c-navy-soft); }
+  code, .mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+  code:not(pre code) {
+    background: rgba(20, 161, 154, 0.10);
+    color: var(--c-teal);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.9em;
+    border: 1px solid rgba(20, 161, 154, 0.25);
+  }
+  strong { color: var(--c-navy); font-weight: 700; }
+  em { color: var(--c-teal); font-style: italic; font-weight: 500; }
+  a { color: var(--c-coral); }
+  hr {
+    border: none;
+    border-top: 1px solid var(--c-card-border);
+    margin: 3rem 0;
+  }
+  header.hero {
+    background:
+      radial-gradient(ellipse at top right, rgba(244,169,60,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(20,161,154,0.10) 0%, transparent 60%),
+      linear-gradient(135deg, #030E22 0%, var(--c-navy) 60%, var(--c-navy-soft) 100%);
+    color: #ffffff;
+    padding: 4rem 1.5rem 3rem;
+    text-align: left;
+    border-bottom: 4px solid var(--c-amber);
+  }
+  header.hero h1 { color: #ffffff; margin-bottom: 0.5rem; }
+  header.hero h1 strong { color: var(--c-amber-soft); }
+  header.hero p {
+    color: rgba(255,255,255,0.85);
+    font-size: 1.1rem;
+    max-width: 64ch;
+    margin: 0;
+  }
+  header.hero .accent {
+    width: 6rem; height: 4px;
+    background: linear-gradient(90deg, var(--c-teal) 0%, var(--c-amber) 100%);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+  }
+  section {
+    padding: 2.5rem 0 0.5rem;
+  }
+  .lead {
+    font-size: 1.08rem;
+    max-width: 64ch;
+  }
+  .card {
+    background: var(--c-card);
+    border: 1px solid var(--c-card-border);
+    border-top: 4px solid var(--c-coral);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1rem 0;
+    box-shadow: 0 2px 6px rgba(15, 39, 72, 0.06);
+  }
+  .card.teal { border-top-color: var(--c-teal); }
+  .card.amber { border-top-color: var(--c-amber); }
+  .card.purple { border-top-color: var(--c-purple); }
+  .card h3 { margin-top: 0; }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 720px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+  }
+  .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, rgba(15,39,72,0.04) 0%, rgba(20,161,154,0.04) 100%);
+    border-left: 3px solid var(--c-teal);
+    padding: 0.8rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+  }
+  .label-margin { color: var(--c-amber); font-weight: 700; }
+  .label-volume { color: var(--c-teal); font-weight: 700; }
+  .label-baseline { color: var(--c-purple); font-weight: 700; }
+  .label-leader { color: var(--c-coral); font-weight: 700; }
+  .label-follower { color: var(--c-teal); font-weight: 700; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+  }
+  .control {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+  }
+  .control label {
+    color: var(--c-navy);
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .control label .val {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--c-teal);
+    font-weight: 500;
+  }
+  .control input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--c-card-border);
+    border-radius: 2px;
+    outline: none;
+  }
+  .control input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; height: 16px;
+    background: var(--c-coral);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(15,39,72,0.25);
+  }
+  .control input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    background: var(--c-coral);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+  }
+  svg.plot {
+    width: 100%;
+    height: auto;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid var(--c-card-border);
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.5rem;
+    margin: 0.6rem 0 0.2rem;
+  }
+  .stat {
+    background: white;
+    border: 1px solid var(--c-card-border);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+  }
+  .stat .k {
+    font-size: 0.75rem;
+    color: var(--c-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .stat .v {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--c-navy);
+  }
+  table.simple {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin: 0.8rem 0;
+  }
+  table.simple thead th {
+    background: linear-gradient(135deg, var(--c-navy) 0%, var(--c-navy-soft) 100%);
+    color: #ffffff;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    font-weight: 600;
+  }
+  table.simple tbody td {
+    padding: 0.4rem 0.7rem;
+    border-bottom: 1px solid var(--c-card-border);
+  }
+  table.simple tbody tr:nth-child(even) { background: var(--c-card); }
+
+  .pill {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-right: 0.3rem;
+  }
+  .pill.coral { background: var(--c-coral-soft); color: var(--c-navy); }
+  .pill.teal  { background: rgba(20,161,154,0.18); color: var(--c-teal); }
+  .pill.amber { background: rgba(244,169,60,0.20); color: #8a5a06; }
+
+  footer {
+    margin-top: 4rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--c-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--c-card-border);
+  }
+
+  /* loop diagram */
+  .loop-diagram { width: 100%; max-width: 720px; margin: 0 auto; display: block; }
+
+  /* note style */
+  .note {
+    border-left: 3px solid var(--c-amber);
+    background: rgba(244,169,60,0.06);
+    padding: 0.6rem 0.9rem;
+    border-radius: 0 4px 4px 0;
+    margin: 0.8rem 0;
+    font-size: 0.95rem;
+  }
+
+  ul.tight li { margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="accent"></div>
+    <h1>Stackelberg Pricing —<br /><strong>How It Actually Works</strong></h1>
+    <p style="margin-top: 1rem">A from-scratch tour of the Bayesian leader you're about to present. We start from the demand equation, build the daily loop, then explain every Greek letter you'll see in the deck.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ==================================================================== -->
+<section id="loop">
+<h2>1. The Daily Loop</h2>
+<p class="lead">Every day, your leader does exactly four things. The whole project is in service of doing them well.</p>
+
+<svg class="loop-diagram" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#15315A" />
+    </marker>
+  </defs>
+
+  <!-- 4 boxes in a 2x2 around a centre -->
+  <!-- top-left -->
+  <g>
+    <rect x="40" y="40" width="240" height="100" rx="10" fill="#F7F9FC" stroke="#E5EAF2" />
+    <rect x="40" y="40" width="240" height="4" fill="#14A19A" />
+    <text x="160" y="70" text-anchor="middle" font-family="Source Serif 4" font-size="16" font-weight="700" fill="#061734">1. Predict the follower</text>
+    <text x="160" y="92" text-anchor="middle" font-family="Inter" font-size="12" fill="#1F2937">Use posterior over (a, b)</text>
+    <text x="160" y="110" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#14A19A">u_F ≈ â + b̂·u_L</text>
+    <text x="160" y="128" text-anchor="middle" font-family="Inter" font-size="11" fill="#6B7280">"how will they react?"</text>
+  </g>
+  <!-- top-right -->
+  <g>
+    <rect x="440" y="40" width="240" height="100" rx="10" fill="#F7F9FC" stroke="#E5EAF2" />
+    <rect x="440" y="40" width="240" height="4" fill="#F4A93C" />
+    <text x="560" y="70" text-anchor="middle" font-family="Source Serif 4" font-size="16" font-weight="700" fill="#061734">2. Pick our price</text>
+    <text x="560" y="92" text-anchor="middle" font-family="Inter" font-size="12" fill="#1F2937">Maximise expected profit</text>
+    <text x="560" y="110" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#F4A93C">u_L* = vertex of Π(u_L)</text>
+    <text x="560" y="128" text-anchor="middle" font-family="Inter" font-size="11" fill="#6B7280">"closed-form parabola"</text>
+  </g>
+  <!-- bottom-right -->
+  <g>
+    <rect x="440" y="220" width="240" height="100" rx="10" fill="#F7F9FC" stroke="#E5EAF2" />
+    <rect x="440" y="220" width="240" height="4" fill="#F4A0AB" />
+    <text x="560" y="250" text-anchor="middle" font-family="Source Serif 4" font-size="16" font-weight="700" fill="#061734">3. Observe u_F</text>
+    <text x="560" y="272" text-anchor="middle" font-family="Inter" font-size="12" fill="#1F2937">Engine returns true follower price</text>
+    <text x="560" y="290" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#F4A0AB">u_F_obs = a + b·u_L + ε</text>
+    <text x="560" y="308" text-anchor="middle" font-family="Inter" font-size="11" fill="#6B7280">"the truth, with noise"</text>
+  </g>
+  <!-- bottom-left -->
+  <g>
+    <rect x="40" y="220" width="240" height="100" rx="10" fill="#F7F9FC" stroke="#E5EAF2" />
+    <rect x="40" y="220" width="240" height="4" fill="#7251B8" />
+    <text x="160" y="250" text-anchor="middle" font-family="Source Serif 4" font-size="16" font-weight="700" fill="#061734">4. Update model</text>
+    <text x="160" y="272" text-anchor="middle" font-family="Inter" font-size="12" fill="#1F2937">Bayesian / Kalman update</text>
+    <text x="160" y="290" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#7251B8">θ ← θ + K·residual</text>
+    <text x="160" y="308" text-anchor="middle" font-family="Inter" font-size="11" fill="#6B7280">"shift posterior toward truth"</text>
+  </g>
+  <!-- arrows -->
+  <path d="M 285 90 L 435 90" stroke="#15315A" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+  <path d="M 560 145 L 560 215" stroke="#15315A" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+  <path d="M 435 270 L 285 270" stroke="#15315A" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+  <path d="M 160 215 L 160 145" stroke="#15315A" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+  <!-- centre label -->
+  <text x="360" y="178" text-anchor="middle" font-family="Source Serif 4" font-size="18" font-weight="700" fill="#061734">repeat × 30 days</text>
+  <text x="360" y="198" text-anchor="middle" font-family="Inter" font-size="11" fill="#6B7280">days 101 → 130</text>
+</svg>
+
+<div class="card teal">
+<h3>The clean split</h3>
+<p>Step 1 (predict) is <strong>all the learning</strong>. Step 2 (price) is <strong>all the optimisation</strong>. They never mix. The Bayesian/RLS machinery (σ, λ, posterior P) only lives in step 1; the closed-form vertex math only lives in step 2.</p>
+</div>
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="demand">
+<h2>2. The Demand Model — Margin × Volume</h2>
+<p class="lead">Every Stackelberg explanation is built on one equation. Read it once, internalise the three forces, and the rest of the deck collapses to plumbing.</p>
+
+<div class="formula">
+Π(u<sub>L</sub>) = <span class="label-margin">(u<sub>L</sub> − 1)</span>  ·  <span class="label-volume">(100 − 5·u<sub>L</sub> + 3·u<sub>F</sub>)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="label-margin">margin per unit</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="label-volume">units sold (S<sub>L</sub>)</span>
+</div>
+
+<div class="grid3">
+  <div class="card amber">
+    <h3><span class="label-margin">margin = u_L − 1</span></h3>
+    <p>Each unit you sell earns you the price you set, minus the £1 unit cost. If you price at £1 you make zero. If you price at £20 you make £19 per unit.</p>
+  </div>
+  <div class="card purple">
+    <h3><span class="label-baseline">baseline = 100</span></h3>
+    <p>If your price and the follower's were both zero, 100 customers would buy from you. This is the size of the market — the ceiling on volume.</p>
+  </div>
+  <div class="card teal">
+    <h3><span class="label-volume">competition: −5·u_L  +  3·u_F</span></h3>
+    <p><strong>Your price hurts you more than theirs helps you</strong> (5× vs 3×). When you raise prices, you lose 5 customers per £1; when they raise, you gain only 3 customers per £1.</p>
+  </div>
+</div>
+
+<div class="note">
+<strong>Sanity check.</strong> At u<sub>L</sub> = £20, u<sub>F</sub> = £17: margin £19, volume 100 − 100 + 51 = <strong>51 units</strong>, profit <strong>£969/day</strong>. At u<sub>L</sub> = £50: margin £49 but volume goes negative — you sell nothing. Profit is a parabola in u<sub>L</sub>: zero at the left (no margin), zero at the right (no volume), peak in the middle.
+</div>
+
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="profit">
+<h2>3. The Profit Parabola — Interactive</h2>
+<p class="lead">Here's the parabola. Drag the slider to change your leader price. Watch margin grow, watch volume shrink, watch the product peak somewhere in between.</p>
+
+<div class="controls">
+  <div class="control">
+    <label>your leader price u<sub>L</sub> <span class="val" id="profit-uL-val">£20.00</span></label>
+    <input type="range" id="profit-uL" min="1" max="35" step="0.1" value="20" />
+  </div>
+  <div class="control">
+    <label>follower a (intercept) <span class="val" id="profit-a-val">2.02</span></label>
+    <input type="range" id="profit-a" min="0" max="6" step="0.05" value="2.02" />
+  </div>
+  <div class="control">
+    <label>follower b (slope) <span class="val" id="profit-b-val">0.75</span></label>
+    <input type="range" id="profit-b" min="0" max="1.5" step="0.01" value="0.75" />
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div class="k">predicted u<sub>F</sub></div><div class="v" id="profit-uF">£17.02</div></div>
+  <div class="stat"><div class="k">margin</div><div class="v" id="profit-margin">£19.00</div></div>
+  <div class="stat"><div class="k">volume</div><div class="v" id="profit-volume">51.06</div></div>
+  <div class="stat"><div class="k">profit / day</div><div class="v" id="profit-pi">£970.14</div></div>
+  <div class="stat"><div class="k">optimal u<sub>L</sub>*</div><div class="v" id="profit-uLstar">£19.78</div></div>
+</div>
+
+<svg class="plot" id="profit-plot" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+
+<div class="card teal">
+<h3>Why it's a parabola — one line of algebra</h3>
+<p>Substitute the follower's reaction <code>u_F = a + b·u_L</code> into profit:</p>
+<div class="formula">Π(u<sub>L</sub>) = (u<sub>L</sub> − 1) · (100 + 3a + (3b − 5)·u<sub>L</sub>)</div>
+<p>This is a quadratic in u<sub>L</sub>. Since b &lt; 5/3 for every realistic follower, the (3b − 5) coefficient is negative — so the parabola opens downward. The vertex (where the derivative is zero) gives:</p>
+<div class="formula">u<sub>L</sub><sup>*</sup> = (3b − 5 − 100 − 3a) / (2(3b − 5))</div>
+<p>This is the closed-form Stackelberg vertex from slide 8. <strong>No search, no gradient descent</strong> — just plug in (â, b̂).</p>
+</div>
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="follower">
+<h2>4. The Follower Is a Line</h2>
+<p class="lead">Everything in the deck is built on the assumption that <code>u_F = a + b·u_L + noise</code>. Move the sliders to see what that means visually — and see why the historical data alone can't pin down b.</p>
+
+<div class="controls">
+  <div class="control">
+    <label>true a (intercept) <span class="val" id="line-a-val">2.02</span></label>
+    <input type="range" id="line-a" min="0" max="6" step="0.05" value="2.02" />
+  </div>
+  <div class="control">
+    <label>true b (slope) <span class="val" id="line-b-val">0.75</span></label>
+    <input type="range" id="line-b" min="0" max="1.5" step="0.01" value="0.75" />
+  </div>
+  <div class="control">
+    <label>noise σ <span class="val" id="line-sigma-val">0.20</span></label>
+    <input type="range" id="line-sigma" min="0" max="1" step="0.02" value="0.20" />
+  </div>
+</div>
+
+<svg class="plot" id="line-plot" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+
+<div class="grid2">
+<div class="card amber">
+<h3>The history problem</h3>
+<p>The original 100 days of data (orange dots) all sit in a tiny vertical column near u<sub>L</sub> ≈ £1.79. Trying to fit a line to a vertical column is hopeless — the slope <strong>b is unidentifiable</strong>. With u<sub>L</sub> barely moving, the noise dominates the signal, and the naïve regression returns b̂ ≈ 0 with no information about the true b.</p>
+</div>
+<div class="card teal">
+<h3>The probe fix</h3>
+<p>Days 101–103 deliberately price at £1, £25, £100. Now u<sub>L</sub> spans the strategy space, and the corresponding u<sub>F</sub> values reveal the slope sharply (R² ≈ 1 for Mk1 and Mk2). <strong>Spread in u<sub>L</sub> is what makes b identifiable.</strong> No probe, no slope — and no closed-form leader.</p>
+</div>
+</div>
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="bayes">
+<h2>5. The Bayesian Update</h2>
+<p class="lead">After the probe, every observation is a chance to refine your estimate of (a, b). The mechanism is the Kalman gain — a single number that controls how much new data is allowed to move your estimate.</p>
+
+<div class="formula">
+new estimate&nbsp; = &nbsp;old estimate&nbsp; + &nbsp;<span class="label-leader">K</span> · (observed − predicted)
+</div>
+
+<div class="grid2">
+<div>
+<div class="card">
+<h3>The intuition</h3>
+<ul class="tight">
+<li><strong>K large</strong> → you're <em>uncertain</em> about (a, b) → trust the new data, shift estimate a lot.</li>
+<li><strong>K small</strong> → you're <em>confident</em> → don't let one observation budge you.</li>
+<li><strong>K shrinks over time</strong> as you accumulate evidence — exactly what you'd want.</li>
+</ul>
+<p style="margin-bottom:0">Structurally, K is the ratio of how uncertain you are to how uncertain you'd be after one more observation:</p>
+<div class="formula" style="margin-bottom:0">K ∝ posterior_variance / (posterior_variance + σ²)</div>
+</div>
+</div>
+
+<div>
+<div class="card teal">
+<h3>The σ-gate (outlier rejection)</h3>
+<p>Sometimes the engine emits a freak value — Mk2's £51 spike on Day 35 is the canonical example. If you blindly applied the Kalman update, that one point would corrupt your estimate.</p>
+<p>The fix is a <strong>predictive distribution check</strong>. Before believing a new u<sub>F</sub>, ask: how surprising is this given my current beliefs?</p>
+<div class="formula" style="margin-bottom:0.5rem">σ²<sub>pred</sub> = σ² · (1 + xᵀPx)</div>
+<p style="margin-bottom:0">If <code>|residual| &gt; 4·σ_pred</code>, reject. Implementation: <code>colab_bayesian_leader.py:108</code>.</p>
+</div>
+</div>
+</div>
+
+<svg class="plot" id="kalman-plot" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="controls">
+  <div class="control">
+    <label>posterior variance (uncertainty) <span class="val" id="kalman-pvar-val">1.0</span></label>
+    <input type="range" id="kalman-pvar" min="0.05" max="3" step="0.05" value="1.0" />
+  </div>
+  <div class="control">
+    <label>noise σ <span class="val" id="kalman-sigma-val">0.5</span></label>
+    <input type="range" id="kalman-sigma" min="0.05" max="2" step="0.05" value="0.5" />
+  </div>
+  <div class="control">
+    <label>residual (observed − predicted) <span class="val" id="kalman-resid-val">2.0</span></label>
+    <input type="range" id="kalman-resid" min="-5" max="5" step="0.1" value="2.0" />
+  </div>
+</div>
+<div class="stat-row">
+  <div class="stat"><div class="k">Kalman gain K</div><div class="v" id="kalman-K">0.80</div></div>
+  <div class="stat"><div class="k">σ_pred</div><div class="v" id="kalman-spred">1.12</div></div>
+  <div class="stat"><div class="k">|residual| / σ_pred</div><div class="v" id="kalman-z">1.79</div></div>
+  <div class="stat"><div class="k">gate decision</div><div class="v" id="kalman-gate">accept</div></div>
+</div>
+
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="knobs">
+<h2>6. The Two Knobs: σ and λ</h2>
+<p class="lead">Every Bayesian-leader paper, including yours, hinges on these two parameters. They do completely different jobs — once you separate them, the deck is much easier to hold in your head.</p>
+
+<div class="grid2">
+<div class="card teal">
+<h3>σ — observation noise</h3>
+<p>"How much does the follower wobble around the line?"</p>
+<div class="formula">u<sub>F</sub> = a + b·u<sub>L</sub> + ε,&nbsp;&nbsp;ε ~ N(0, σ²)</div>
+<ul class="tight">
+<li><strong>Small σ</strong> (Mk3 ≈ 0.07): line is sharp, every observation is reliable.</li>
+<li><strong>Large σ</strong> (Mk2 ≈ 0.30 + spikes): line is fuzzy, need outlier gate.</li>
+</ul>
+<p>Used in two places: scaling the Kalman update and computing σ<sub>pred</sub> for the outlier gate.</p>
+</div>
+
+<div class="card amber">
+<h3>λ — forgetting factor</h3>
+<p>"How much should I trust old data?"</p>
+<div class="formula">P ← (P − num/den) / λ,&nbsp;&nbsp;λ ∈ [0, 1]</div>
+<ul class="tight">
+<li><strong>λ = 1</strong>: never forget; treat day 1 = day 100.</li>
+<li><strong>λ &lt; 1</strong>: exponential decay; recent data weighs more.</li>
+</ul>
+<p>Effective memory ≈ <strong>1 / (1 − λ)</strong> days. λ = 0.95 → ~20 days. λ = 0.90 → ~10 days. λ = 0.99 → ~100 days.</p>
+</div>
+</div>
+
+<svg class="plot" id="lambda-plot" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="controls">
+  <div class="control">
+    <label>λ <span class="val" id="lambda-val">0.95</span></label>
+    <input type="range" id="lambda" min="0.7" max="1.0" step="0.005" value="0.95" />
+  </div>
+</div>
+
+<div class="note">
+<strong>Why your λ heatmap is flat.</strong> The choice of λ moved profit by &lt;£3 per follower across all five values you tested. That's evidence the followers are <em>stationary</em> across the 30-day window — there's nothing for λ to forget. The adaptive-λ machinery only earns its keep under regime shift, which your followers don't exhibit. The flatness of the heatmap is itself a finding.
+</div>
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="flatness">
+<h2>7. Why Bias Doesn't Hurt — Parabolic Flatness</h2>
+<p class="lead">Your Bayesian leader's (â, b̂) plateaus at a slightly biased value (Mk1: â ≈ 3.35 vs true 2.02). Yet profit is within £100 of a leader that knew the truth. The geometry explains why.</p>
+
+<svg class="plot" id="flatness-plot" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+
+<div class="grid2">
+<div>
+<div class="card amber">
+<h3>The Taylor argument</h3>
+<p>At the true vertex u<sub>L</sub><sup>*</sup>, the first derivative is zero by definition. So the Taylor expansion around the optimum is:</p>
+<div class="formula">Π(u<sub>L</sub><sup>*</sup> + δ) ≈ Π(u<sub>L</sub><sup>*</sup>) + ½·Π''·δ²</div>
+<p>The first-order term vanishes; the second-order term is quadratic in the price error δ. Profit is <strong>quadratically insensitive</strong> to price errors near the optimum.</p>
+</div>
+</div>
+<div>
+<div class="card teal">
+<h3>The Mk1 numbers</h3>
+<table class="simple">
+  <thead><tr><th></th><th>True</th><th>Plateau</th><th>Δ</th></tr></thead>
+  <tbody>
+    <tr><td>(a, b)</td><td>(2.02, 0.75)</td><td>(3.35, 0.68)</td><td>+66% in â</td></tr>
+    <tr><td>u<sub>L</sub><sup>*</sup></td><td>£19.78</td><td>£19.11</td><td>−£0.67</td></tr>
+    <tr><td>profit/day</td><td>£970.43</td><td>£968.65</td><td>−£1.78</td></tr>
+    <tr><td>over 27 days</td><td>£26,202</td><td>£26,154</td><td><strong>−£48 (0.2%)</strong></td></tr>
+  </tbody>
+</table>
+<p style="margin-bottom:0">A 66% bias in â costs us 0.2% of profit. Estimating (a, b) precisely is <em>not</em> the goal.</p>
+</div>
+</div>
+</div>
+
+</section>
+
+<hr />
+
+<!-- ==================================================================== -->
+<section id="summary">
+<h2>8. Putting It Together — The 30-Day Loop</h2>
+
+<table class="simple">
+<thead><tr><th>Day</th><th>Phase</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>1–100</td><td>History</td><td>Given to us. Provides robust prior on a (median + MAD), weak prior on b.</td></tr>
+<tr><td>101–103</td><td>Probe</td><td>Deliberately price at extremes (£1, £25, £100). Forces u<sub>L</sub> spread → identifies b sharply (R² ≈ 1 on Mk1/Mk2).</td></tr>
+<tr><td>104–130</td><td>Exploit</td><td>Each day: solve closed-form vertex, optionally local-search around it for risk-adjusted candidates, observe u<sub>F</sub>, σ-gate it, Bayesian-update (a, b). Profit ≈ £970/day on Mk1.</td></tr>
+</tbody>
+</table>
+
+<div class="card purple">
+<h3>The whole architecture in one breath</h3>
+<p>The follower's reaction is a noisy line. The probe reveals its slope. A Bayesian/Kalman update tracks the line as new evidence arrives, gated against outliers. Profit is a downward parabola in our price; its vertex has a closed form. We solve the vertex daily and the parabola's flatness around it forgives any residual estimation bias. <strong>One model, one optimisation, one safety net</strong> — and the parabolic geometry does most of the work.</p>
+</div>
+
+</section>
+
+</main>
+
+<footer>
+  Group 21 · COMP34612 Computational Game Theory · Self-paced explainer
+</footer>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id) { return document.getElementById(id); }
+function fmt(x, d) { return x.toFixed(d ?? 2); }
+
+function makeScale(domain, range) {
+  const [d0, d1] = domain, [r0, r1] = range;
+  return v => r0 + (r1 - r0) * (v - d0) / (d1 - d0);
+}
+
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function clearSvg(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+
+const PALETTE = {
+  navy: '#061734',
+  navySoft: '#15315A',
+  coral: '#F4A0AB',
+  coralDark: '#D8606E',
+  teal: '#14A19A',
+  amber: '#F4A93C',
+  purple: '#7251B8',
+  ink: '#1F2937',
+  muted: '#6B7280',
+  cardBorder: '#E5EAF2',
+};
+
+function profit(uL, a, b) {
+  const uF = a + b * uL;
+  return (uL - 1) * (100 - 5*uL + 3*uF);
+}
+function vertex(a, b) {
+  const denom = 2 * (3*b - 5);
+  if (Math.abs(denom) < 1e-9) return null;
+  return (3*b - 5 - 100 - 3*a) / denom;
+}
+
+// ===================================================================
+// section 3: profit parabola
+// ===================================================================
+function renderProfit() {
+  const uL = parseFloat(el('profit-uL').value);
+  const a  = parseFloat(el('profit-a').value);
+  const b  = parseFloat(el('profit-b').value);
+  el('profit-uL-val').textContent = '£' + fmt(uL);
+  el('profit-a-val').textContent = fmt(a);
+  el('profit-b-val').textContent = fmt(b);
+
+  const uF = a + b * uL;
+  const margin = uL - 1;
+  const volume = 100 - 5*uL + 3*uF;
+  const pi = margin * volume;
+  const uLstar = vertex(a, b);
+  el('profit-uF').textContent = '£' + fmt(uF);
+  el('profit-margin').textContent = '£' + fmt(margin);
+  el('profit-volume').textContent = fmt(volume);
+  el('profit-pi').textContent = '£' + fmt(pi);
+  el('profit-uLstar').textContent = uLstar ? '£' + fmt(uLstar) : '—';
+
+  const svg = el('profit-plot');
+  clearSvg(svg);
+  const W = 720, H = 320;
+  const M = { l: 50, r: 20, t: 20, b: 40 };
+  const xS = makeScale([1, 35], [M.l, W - M.r]);
+  const yMaxData = Math.max(profit(uLstar || 20, a, b), 1200);
+  const yMax = Math.max(1200, yMaxData * 1.1);
+  const yS = makeScale([0, yMax], [H - M.b, M.t]);
+
+  // axes
+  svgEl('line', { x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b, stroke: PALETTE.navy, 'stroke-width': 1 }, svg);
+  svgEl('line', { x1: M.l, y1: M.t, x2: M.l, y2: H - M.b, stroke: PALETTE.navy, 'stroke-width': 1 }, svg);
+
+  // gridlines + x-axis ticks
+  for (let xt = 5; xt <= 35; xt += 5) {
+    const x = xS(xt);
+    svgEl('line', { x1: x, y1: M.t, x2: x, y2: H - M.b, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x, y: H - M.b + 16, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + xt;
+  }
+  for (let yt = 0; yt <= yMax; yt += 200) {
+    const y = yS(yt);
+    svgEl('line', { x1: M.l, y1: y, x2: W - M.r, y2: y, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x: M.l - 6, y: y + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + yt;
+  }
+
+  // axis labels
+  const xL = svgEl('text', { x: (W - M.r + M.l) / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy }, svg);
+  xL.textContent = 'leader price u_L (£)';
+  const yL = svgEl('text', { x: -((H - M.b + M.t) / 2), y: 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, transform: 'rotate(-90)' }, svg);
+  yL.textContent = 'profit Π (£/day)';
+
+  // parabola path
+  const pts = [];
+  for (let x = 1; x <= 35; x += 0.2) {
+    const p = profit(x, a, b);
+    pts.push([xS(x), yS(Math.max(0, p))]);
+  }
+  const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+  svgEl('path', { d, fill: 'none', stroke: PALETTE.navySoft, 'stroke-width': 2.5 }, svg);
+
+  // shade margin*volume decomposition for current uL
+  if (uL >= 1 && uL <= 35 && pi > 0) {
+    // vertical line + dot
+    svgEl('line', { x1: xS(uL), y1: yS(0), x2: xS(uL), y2: yS(pi), stroke: PALETTE.coral, 'stroke-width': 1.5, 'stroke-dasharray': '4,3' }, svg);
+    svgEl('circle', { cx: xS(uL), cy: yS(pi), r: 6, fill: PALETTE.coral, stroke: 'white', 'stroke-width': 2 }, svg);
+    const lbl = svgEl('text', { x: xS(uL) + 10, y: yS(pi) - 8, 'font-family': 'JetBrains Mono', 'font-size': 12, fill: PALETTE.coral, 'font-weight': 600 }, svg);
+    lbl.textContent = '£' + fmt(pi, 0) + '/day';
+  }
+
+  // mark optimum
+  if (uLstar && uLstar >= 1 && uLstar <= 35) {
+    const piStar = profit(uLstar, a, b);
+    svgEl('circle', { cx: xS(uLstar), cy: yS(piStar), r: 7, fill: PALETTE.amber, stroke: PALETTE.navy, 'stroke-width': 1.5 }, svg);
+    const lbl = svgEl('text', { x: xS(uLstar), y: yS(piStar) - 12, 'text-anchor': 'middle', 'font-family': 'Source Serif 4', 'font-size': 13, 'font-weight': 700, fill: PALETTE.navy }, svg);
+    lbl.textContent = 'u_L* = £' + fmt(uLstar);
+  }
+}
+['profit-uL', 'profit-a', 'profit-b'].forEach(id => el(id).addEventListener('input', renderProfit));
+renderProfit();
+
+// ===================================================================
+// section 4: follower line + history/probe
+// ===================================================================
+function renderLine() {
+  const a = parseFloat(el('line-a').value);
+  const b = parseFloat(el('line-b').value);
+  const sigma = parseFloat(el('line-sigma').value);
+  el('line-a-val').textContent = fmt(a);
+  el('line-b-val').textContent = fmt(b);
+  el('line-sigma-val').textContent = fmt(sigma);
+
+  const svg = el('line-plot');
+  clearSvg(svg);
+  const W = 720, H = 360;
+  const M = { l: 50, r: 20, t: 25, b: 40 };
+  const xS = makeScale([0, 32], [M.l, W - M.r]);
+  const yMax = Math.max(28, a + b * 32 + 4);
+  const yS = makeScale([0, yMax], [H - M.b, M.t]);
+
+  // axes
+  svgEl('line', { x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b, stroke: PALETTE.navy }, svg);
+  svgEl('line', { x1: M.l, y1: M.t, x2: M.l, y2: H - M.b, stroke: PALETTE.navy }, svg);
+
+  for (let xt = 5; xt <= 30; xt += 5) {
+    const x = xS(xt);
+    svgEl('line', { x1: x, y1: M.t, x2: x, y2: H - M.b, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x, y: H - M.b + 16, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + xt;
+  }
+  for (let yt = 5; yt <= yMax; yt += 5) {
+    const y = yS(yt);
+    svgEl('line', { x1: M.l, y1: y, x2: W - M.r, y2: y, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x: M.l - 6, y: y + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + yt;
+  }
+
+  const xL = svgEl('text', { x: (W - M.r + M.l) / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy }, svg);
+  xL.textContent = 'leader price u_L (£)';
+  const yL = svgEl('text', { x: -((H - M.b + M.t) / 2), y: 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, transform: 'rotate(-90)' }, svg);
+  yL.textContent = 'follower price u_F (£)';
+
+  // 2σ band shading
+  const bandPts = [];
+  const bandLo = [];
+  for (let x = 0; x <= 32; x += 0.5) {
+    const yhi = a + b * x + 2 * sigma;
+    bandPts.push([xS(x), yS(Math.max(0, yhi))]);
+    bandLo.push([xS(x), yS(Math.max(0, a + b * x - 2 * sigma))]);
+  }
+  const allPts = bandPts.concat(bandLo.reverse());
+  const bandD = allPts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ') + ' Z';
+  svgEl('path', { d: bandD, fill: PALETTE.teal, opacity: 0.12 }, svg);
+
+  // line
+  svgEl('line', {
+    x1: xS(0), y1: yS(a), x2: xS(32), y2: yS(a + b * 32),
+    stroke: PALETTE.teal, 'stroke-width': 2.5
+  }, svg);
+
+  const lblLine = svgEl('text', { x: xS(28), y: yS(a + b * 28) - 8, 'font-family': 'JetBrains Mono', 'font-size': 12, fill: PALETTE.teal, 'font-weight': 600 }, svg);
+  lblLine.textContent = 'u_F = ' + fmt(a) + ' + ' + fmt(b) + '·u_L';
+
+  // historical sliver: 100 dots clustered near 1.79 ± 0.05 with noise
+  const histRng = mulberry32(42);
+  for (let i = 0; i < 100; i++) {
+    const xh = 1.79 + (histRng() - 0.5) * 0.10;
+    const yh = a + b * xh + (histRng() - 0.5) * 2 * sigma * 1.2;
+    svgEl('circle', { cx: xS(xh), cy: yS(yh), r: 2.5, fill: PALETTE.amber, opacity: 0.85 }, svg);
+  }
+  // box around historical sliver
+  svgEl('rect', {
+    x: xS(1.5), y: yS(a + b * 2.0 + sigma * 2), width: xS(2.1) - xS(1.5),
+    height: yS(a + b * 1.5 - sigma * 2) - yS(a + b * 2.0 + sigma * 2),
+    fill: 'none', stroke: PALETTE.amber, 'stroke-dasharray': '4,3', 'stroke-width': 1.5
+  }, svg);
+  const lblH = svgEl('text', { x: xS(2.5), y: yS(a + b * 2 + sigma * 2) - 4, 'font-family': 'Inter', 'font-size': 11, fill: PALETTE.amber, 'font-weight': 700 }, svg);
+  lblH.textContent = '100 historical days';
+  const lblH2 = svgEl('text', { x: xS(2.5), y: yS(a + b * 2 + sigma * 2) + 10, 'font-family': 'Inter', 'font-size': 10, fill: PALETTE.muted }, svg);
+  lblH2.textContent = 'all u_L ≈ £1.79 → b is invisible';
+
+  // probe points
+  const probeUL = [1, 5, 10, 25];
+  for (const x of probeUL) {
+    if (x > 32) continue;
+    const y = a + b * x + (histRng() - 0.5) * 2 * sigma;
+    svgEl('circle', { cx: xS(x), cy: yS(y), r: 6, fill: PALETTE.coral, stroke: PALETTE.navy, 'stroke-width': 1.5 }, svg);
+  }
+  const lblP = svgEl('text', { x: xS(15), y: yS(a + b * 15) - 14, 'font-family': 'Inter', 'font-size': 11, fill: PALETTE.coralDark, 'font-weight': 700 }, svg);
+  lblP.textContent = 'probe days (101–103)';
+  const lblP2 = svgEl('text', { x: xS(15), y: yS(a + b * 15) + 24, 'font-family': 'Inter', 'font-size': 10, fill: PALETTE.muted }, svg);
+  lblP2.textContent = 'spread in u_L → slope b is identifiable';
+}
+function mulberry32(seed) {
+  return function() {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+['line-a', 'line-b', 'line-sigma'].forEach(id => el(id).addEventListener('input', renderLine));
+renderLine();
+
+// ===================================================================
+// section 5: Kalman gain visualiser
+// ===================================================================
+function renderKalman() {
+  const pvar = parseFloat(el('kalman-pvar').value);
+  const sigma = parseFloat(el('kalman-sigma').value);
+  const resid = parseFloat(el('kalman-resid').value);
+  el('kalman-pvar-val').textContent = fmt(pvar);
+  el('kalman-sigma-val').textContent = fmt(sigma);
+  el('kalman-resid-val').textContent = fmt(resid);
+
+  const K = pvar / (pvar + sigma * sigma);
+  const sPred = Math.sqrt(sigma * sigma * (1 + pvar));
+  const z = Math.abs(resid) / sPred;
+  const accept = z <= 4;
+  el('kalman-K').textContent = fmt(K, 3);
+  el('kalman-spred').textContent = fmt(sPred);
+  el('kalman-z').textContent = fmt(z);
+  el('kalman-gate').textContent = accept ? 'accept' : 'REJECT';
+  el('kalman-gate').style.color = accept ? PALETTE.teal : PALETTE.coralDark;
+
+  // visualise: predicted (centre at 0), σ_pred bell, residual marker, 4σ gate edges
+  const svg = el('kalman-plot');
+  clearSvg(svg);
+  const W = 720, H = 320;
+  const M = { l: 50, r: 20, t: 30, b: 40 };
+  const xS = makeScale([-6, 6], [M.l, W - M.r]);
+  const yS = makeScale([0, 1.05], [H - M.b, M.t]);
+
+  // axes
+  svgEl('line', { x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b, stroke: PALETTE.navy }, svg);
+  svgEl('line', { x1: xS(0), y1: M.t, x2: xS(0), y2: H - M.b, stroke: PALETTE.muted, 'stroke-dasharray': '3,3' }, svg);
+
+  for (let xt = -6; xt <= 6; xt += 1) {
+    const x = xS(xt);
+    svgEl('line', { x1: x, y1: H - M.b, x2: x, y2: H - M.b + 4, stroke: PALETTE.muted }, svg);
+    const t = svgEl('text', { x, y: H - M.b + 18, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 10, fill: PALETTE.muted }, svg);
+    t.textContent = xt;
+  }
+
+  const xLbl = svgEl('text', { x: (W - M.r + M.l) / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy }, svg);
+  xLbl.textContent = 'residual (in units of u_F)';
+  const yLbl = svgEl('text', { x: -((H - M.b + M.t) / 2), y: 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, transform: 'rotate(-90)' }, svg);
+  yLbl.textContent = 'predictive density';
+  const ttlT = svgEl('text', { x: M.l, y: M.t - 10, 'font-family': 'Source Serif 4', 'font-size': 13, 'font-weight': 700, fill: PALETTE.navy }, svg);
+  ttlT.textContent = 'predictive distribution N(0, σ_pred²) and the 4σ gate';
+
+  // bell curve for σ_pred
+  const pts = [];
+  for (let x = -6; x <= 6; x += 0.05) {
+    const v = Math.exp(-0.5 * (x * x) / (sPred * sPred)) / Math.sqrt(2 * Math.PI * sPred * sPred);
+    const vn = v * sPred * Math.sqrt(2 * Math.PI); // peak at 1
+    pts.push([xS(x), yS(vn)]);
+  }
+  const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+  svgEl('path', { d: d + ` L ${xS(6)},${yS(0)} L ${xS(-6)},${yS(0)} Z`, fill: PALETTE.teal, opacity: 0.18 }, svg);
+  svgEl('path', { d, fill: 'none', stroke: PALETTE.teal, 'stroke-width': 2 }, svg);
+
+  // 4σ gate lines (clipped to view)
+  const gateLo = -4 * sPred, gateHi = 4 * sPred;
+  if (gateLo > -6) {
+    svgEl('line', { x1: xS(gateLo), y1: M.t, x2: xS(gateLo), y2: H - M.b, stroke: PALETTE.amber, 'stroke-width': 1.5, 'stroke-dasharray': '5,3' }, svg);
+    const t = svgEl('text', { x: xS(gateLo) + 4, y: M.t + 14, 'font-family': 'JetBrains Mono', 'font-size': 10, fill: PALETTE.amber, 'font-weight': 600 }, svg);
+    t.textContent = '−4σ';
+  }
+  if (gateHi < 6) {
+    svgEl('line', { x1: xS(gateHi), y1: M.t, x2: xS(gateHi), y2: H - M.b, stroke: PALETTE.amber, 'stroke-width': 1.5, 'stroke-dasharray': '5,3' }, svg);
+    const t = svgEl('text', { x: xS(gateHi) - 4, y: M.t + 14, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 10, fill: PALETTE.amber, 'font-weight': 600 }, svg);
+    t.textContent = '+4σ';
+  }
+
+  // residual marker
+  if (resid >= -6 && resid <= 6) {
+    svgEl('line', { x1: xS(resid), y1: yS(0), x2: xS(resid), y2: yS(1), stroke: accept ? PALETTE.coral : PALETTE.coralDark, 'stroke-width': 2 }, svg);
+    svgEl('circle', { cx: xS(resid), cy: yS(0.6), r: 7, fill: accept ? PALETTE.coral : PALETTE.coralDark, stroke: 'white', 'stroke-width': 2 }, svg);
+    const lbl = svgEl('text', { x: xS(resid), y: yS(0.6) - 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 11, fill: PALETTE.navy, 'font-weight': 700 }, svg);
+    lbl.textContent = 'residual = ' + fmt(resid);
+  }
+}
+['kalman-pvar', 'kalman-sigma', 'kalman-resid'].forEach(id => el(id).addEventListener('input', renderKalman));
+renderKalman();
+
+// ===================================================================
+// section 6: lambda decay curve
+// ===================================================================
+function renderLambda() {
+  const lam = parseFloat(el('lambda').value);
+  el('lambda-val').textContent = fmt(lam, 3);
+
+  const svg = el('lambda-plot');
+  clearSvg(svg);
+  const W = 720, H = 280;
+  const M = { l: 60, r: 20, t: 30, b: 40 };
+  const ageMax = 80;
+  const xS = makeScale([0, ageMax], [M.l, W - M.r]);
+  const yS = makeScale([0, 1.05], [H - M.b, M.t]);
+
+  // axes
+  svgEl('line', { x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b, stroke: PALETTE.navy }, svg);
+  svgEl('line', { x1: M.l, y1: M.t, x2: M.l, y2: H - M.b, stroke: PALETTE.navy }, svg);
+
+  for (let xt = 0; xt <= ageMax; xt += 10) {
+    const x = xS(xt);
+    svgEl('line', { x1: x, y1: M.t, x2: x, y2: H - M.b, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x, y: H - M.b + 16, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = xt;
+  }
+  for (let yt = 0; yt <= 1.0; yt += 0.2) {
+    const y = yS(yt);
+    svgEl('line', { x1: M.l, y1: y, x2: W - M.r, y2: y, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x: M.l - 6, y: y + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = fmt(yt, 1);
+  }
+
+  const xLbl = svgEl('text', { x: (W - M.r + M.l) / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy }, svg);
+  xLbl.textContent = 'observation age (days ago)';
+  const yLbl = svgEl('text', { x: -((H - M.b + M.t) / 2), y: 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, transform: 'rotate(-90)' }, svg);
+  yLbl.textContent = 'effective weight';
+  const ttl = svgEl('text', { x: M.l, y: M.t - 10, 'font-family': 'Source Serif 4', 'font-size': 13, 'font-weight': 700, fill: PALETTE.navy }, svg);
+  ttl.textContent = 'How recent observations are weighted under λ = ' + fmt(lam, 3);
+
+  // λ^age curve
+  const pts = [];
+  for (let age = 0; age <= ageMax; age += 0.5) {
+    const w = Math.pow(lam, age);
+    pts.push([xS(age), yS(w)]);
+  }
+  const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+  svgEl('path', { d: d + ` L ${xS(ageMax)},${yS(0)} L ${xS(0)},${yS(0)} Z`, fill: PALETTE.amber, opacity: 0.15 }, svg);
+  svgEl('path', { d, fill: 'none', stroke: PALETTE.amber, 'stroke-width': 2.5 }, svg);
+
+  // effective memory marker (1 / (1 - λ))
+  const mem = 1 / (1 - lam);
+  if (mem <= ageMax) {
+    svgEl('line', { x1: xS(mem), y1: M.t, x2: xS(mem), y2: H - M.b, stroke: PALETTE.coralDark, 'stroke-width': 1.5, 'stroke-dasharray': '5,3' }, svg);
+    const t = svgEl('text', { x: xS(mem) + 5, y: M.t + 14, 'font-family': 'Inter', 'font-size': 11, fill: PALETTE.coralDark, 'font-weight': 700 }, svg);
+    t.textContent = 'effective memory ≈ ' + fmt(mem, 0) + ' days';
+  }
+}
+el('lambda').addEventListener('input', renderLambda);
+renderLambda();
+
+// ===================================================================
+// section 7: parabolic flatness
+// ===================================================================
+function renderFlatness() {
+  const svg = el('flatness-plot');
+  clearSvg(svg);
+  const W = 720, H = 360;
+  const M = { l: 60, r: 20, t: 40, b: 40 };
+  const aT = 2.02, bT = 0.75;
+  const aB = 3.35, bB = 0.68;
+  const uStarT = vertex(aT, bT);
+  const uStarB = vertex(aB, bB);
+  // profit ALWAYS evaluated at true (a, b) — that's the actual realised profit
+  const piT = profit(uStarT, aT, bT);
+  const piB = profit(uStarB, aT, bT);
+
+  const xS = makeScale([10, 30], [M.l, W - M.r]);
+  const yS = makeScale([900, 980], [H - M.b, M.t]);
+
+  // axes
+  svgEl('line', { x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b, stroke: PALETTE.navy }, svg);
+  svgEl('line', { x1: M.l, y1: M.t, x2: M.l, y2: H - M.b, stroke: PALETTE.navy }, svg);
+
+  for (let xt = 10; xt <= 30; xt += 2) {
+    const x = xS(xt);
+    svgEl('line', { x1: x, y1: M.t, x2: x, y2: H - M.b, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x, y: H - M.b + 16, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + xt;
+  }
+  for (let yt = 900; yt <= 980; yt += 10) {
+    const y = yS(yt);
+    svgEl('line', { x1: M.l, y1: y, x2: W - M.r, y2: y, stroke: PALETTE.cardBorder, 'stroke-width': 0.5 }, svg);
+    const t = svgEl('text', { x: M.l - 6, y: y + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 11, fill: PALETTE.muted }, svg);
+    t.textContent = '£' + yt;
+  }
+
+  const xLbl = svgEl('text', { x: (W - M.r + M.l) / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy }, svg);
+  xLbl.textContent = 'leader price u_L (£)';
+  const yLbl = svgEl('text', { x: -((H - M.b + M.t) / 2), y: 14, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, transform: 'rotate(-90)' }, svg);
+  yLbl.textContent = 'realised profit Π (£/day)';
+  const ttl = svgEl('text', { x: M.l, y: M.t - 14, 'font-family': 'Source Serif 4', 'font-size': 13, 'font-weight': 700, fill: PALETTE.navy }, svg);
+  ttl.textContent = 'Mk1 profit parabola — both vertices sit on the flat top';
+
+  // parabola at TRUE (a, b)
+  const pts = [];
+  for (let x = 10; x <= 30; x += 0.05) {
+    pts.push([xS(x), yS(Math.max(900, profit(x, aT, bT)))]);
+  }
+  const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+  svgEl('path', { d, fill: 'none', stroke: PALETTE.navySoft, 'stroke-width': 2.5 }, svg);
+
+  // shaded "within £5/day of optimum" band
+  const banded = [];
+  for (let x = 10; x <= 30; x += 0.05) {
+    const p = profit(x, aT, bT);
+    if (p > piT - 5) banded.push([xS(x), yS(p)]);
+  }
+  if (banded.length) {
+    const top = banded.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+    svgEl('path', {
+      d: top + ` L ${banded[banded.length - 1][0]},${yS(900)} L ${banded[0][0]},${yS(900)} Z`,
+      fill: PALETTE.amber, opacity: 0.18
+    }, svg);
+  }
+
+  // true vertex marker (green-teal)
+  svgEl('circle', { cx: xS(uStarT), cy: yS(piT), r: 9, fill: PALETTE.teal, stroke: 'white', 'stroke-width': 2 }, svg);
+  const ltT = svgEl('text', { x: xS(uStarT), y: yS(piT) - 14, 'text-anchor': 'middle', 'font-family': 'Source Serif 4', 'font-size': 12, 'font-weight': 700, fill: PALETTE.teal }, svg);
+  ltT.textContent = 'true vertex £' + fmt(uStarT) + ' → £' + fmt(piT, 0) + '/day';
+
+  // biased vertex marker (coral)
+  svgEl('circle', { cx: xS(uStarB), cy: yS(piB), r: 9, fill: PALETTE.coral, stroke: 'white', 'stroke-width': 2 }, svg);
+  const ltB = svgEl('text', { x: xS(uStarB), y: yS(piB) + 22, 'text-anchor': 'middle', 'font-family': 'Source Serif 4', 'font-size': 12, 'font-weight': 700, fill: PALETTE.coralDark }, svg);
+  ltB.textContent = 'biased vertex £' + fmt(uStarB) + ' → £' + fmt(piB, 0) + '/day';
+
+  // Δ annotation
+  const lblD = svgEl('text', { x: xS(22), y: yS(925), 'font-family': 'Inter', 'font-size': 12, fill: PALETTE.navy, 'font-weight': 700 }, svg);
+  lblD.textContent = 'Δ = £' + fmt(piT - piB) + '/day = 0.2% of optimum';
+  const lblD2 = svgEl('text', { x: xS(22), y: yS(925) + 16, 'font-family': 'Inter', 'font-size': 11, fill: PALETTE.muted }, svg);
+  lblD2.textContent = 'a 66% bias in â costs almost nothing';
+}
+renderFlatness();
+
+</script>
+</body>
+</html>

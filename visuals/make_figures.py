@@ -278,8 +278,18 @@ def figure_iteration_progress():
             fontweight="bold",
         )
 
-    ax.axhline(approach_total("Bayesian"), color="#333333", linestyle="--", linewidth=1.2)
-    ax.text(0.05, approach_total("Bayesian") + 8, "Original Bayesian baseline")
+    baseline = approach_total("Bayesian")
+    ax.axhline(baseline, color="#333333", linestyle="--", linewidth=1.2)
+    # Place label below the dashed line so it doesn't overlap the bar above.
+    ax.text(
+        0.05,
+        baseline - 8,
+        "Original Bayesian baseline",
+        ha="left",
+        va="top",
+        fontsize=10,
+        color="#333333",
+    )
     save(fig, "04_iteration_progress")
 
 

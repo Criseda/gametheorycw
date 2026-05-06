@@ -208,3 +208,10 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# slidev build artefacts
+slidev/node_modules/
+slidev/dist/
+
+# external-group reference (not for repo)
+otherTeam'sdata.jpg
