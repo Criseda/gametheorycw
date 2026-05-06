@@ -14,8 +14,20 @@ OUT.mkdir(parents=True, exist_ok=True)
 PROBE_PARAMS = {
     "Mk1": (2.02, 0.75),
     "Mk2": (1.63, 0.81),
-    "Mk3": (1.92, 0.04),
+    "Mk3": (1.14, 0.143),  # legal-range probe (u_L ∈ [1, 15])
 }
+
+# Real MK3 legal-range probe data (mk3probe.txt). u_L ∈ [1, 15], 30 days.
+MK3_LEGAL_PROBE = np.array([
+    [ 1.0, 1.0949], [ 3.0, 1.6971], [ 5.0, 1.6008], [ 7.0, 2.3249],
+    [ 9.0, 2.3538], [11.0, 2.9948], [13.0, 2.4857], [15.0, 2.7880],
+    [ 1.0, 1.1984], [ 3.0, 1.3977], [ 5.0, 2.5839], [ 7.0, 2.3140],
+    [ 9.0, 2.3437], [11.0, 2.2109], [13.0, 4.2005], [15.0, 2.5080],
+    [ 1.0, 1.1766], [ 3.0, 1.5617], [ 5.0, 1.9856], [ 7.0, 1.8118],
+    [ 9.0, 3.2038], [11.0, 2.6772], [13.0, 3.2171], [15.0, 3.4489],
+    [ 1.0, 1.1512], [ 5.0, 2.0855], [10.0, 1.9529], [15.0, 3.4073],
+    [ 1.0, 1.1262],
+])
 
 
 def load_history(name: str):
@@ -96,17 +108,18 @@ def fig_probe_scatter():
     rng = np.random.default_rng(0)
 
     for ax, (name, (a, b)) in zip(axes, PROBE_PARAMS.items()):
-        try:
-            df = pd.read_excel(ROOT / "data" / f"run_init_against_{name.lower()}.xlsx")
-            u_l_col = [c for c in df.columns if "Leader" in c or "leader" in c.lower()][0]
-            u_f_col = [c for c in df.columns if "Follower" in c or "follower" in c.lower()][0]
-            u_l, u_f = df[u_l_col].values, df[u_f_col].values
-        except Exception:
-            sigma = 0.20 if name == "Mk1" else 0.30 if name == "Mk2" else 0.07
-            u_l = np.array([1, 5, 10, 25, 50, 100])
-            u_f = a + b * u_l + rng.normal(0, sigma, len(u_l))
-            if name == "Mk3":
-                u_f = np.clip(u_f, 1, 15)
+        if name == "Mk3":
+            u_l, u_f = MK3_LEGAL_PROBE[:, 0], MK3_LEGAL_PROBE[:, 1]
+        else:
+            try:
+                df = pd.read_excel(ROOT / "data" / f"run_init_against_{name.lower()}.xlsx")
+                u_l_col = [c for c in df.columns if "Leader" in c or "leader" in c.lower()][0]
+                u_f_col = [c for c in df.columns if "Follower" in c or "follower" in c.lower()][0]
+                u_l, u_f = df[u_l_col].values, df[u_f_col].values
+            except Exception:
+                sigma = 0.20 if name == "Mk1" else 0.30
+                u_l = np.array([1, 5, 10, 25, 50, 100])
+                u_f = a + b * u_l + rng.normal(0, sigma, len(u_l))
 
         grid = np.linspace(min(u_l) * 0.9, max(u_l) * 1.05, 100)
         ax.scatter(u_l, u_f, s=40, color="#C8102E", zorder=3, label="probe data")

@@ -94,7 +94,7 @@ class: text-sm
 | Mk2 | 0.008 | £2.45 | 0.46 |
 | Mk3 | 0.04 | £1.34 | 0.07 |
 
-**Phase 2: Probe.** We pushed extreme prices (£1, £10, £25, £50, £100) on the live engine. Followers stopped looking random.
+**Phase 2: Probe.** We pushed extreme prices on the live engine — up to £100 for MK1/MK2 (unbounded), capped at £15 for MK3 (strategy-space limit). Followers stopped looking random.
 
 **Phase 3: Iterative model search.** We measured *eight* Bayesian-family variants on the live Colab engine: RLS → Bayesian → Profit Bayesian → Profit Bayesian Experiments (1, 2) → **Robust Profit Bayesian** (final). Each iteration added principled regularisation, not over-fitting. Final +£258 over the original Bayesian baseline.
 
@@ -132,7 +132,7 @@ Andrew. The most important EDA insight: zero u_L variance kills any naïve fit. 
 |----------|---------------------------------|---------|--------------|------------|
 | Mk1 | $u_F = 2.02 + 0.75\,u_L$ | 0.998 | none | 1-step Markov |
 | Mk2 | $u_F = 1.63 + 0.81\,u_L$ | 1.000 | none | 1-step Markov |
-| Mk3 | $u_F = 1.92 + 0.04\,u_L$ | 0.668 | £15 | 1-step Markov |
+| Mk3 | $u_F = 1.14 + 0.14\,u_L$ | 0.745 | £15 | 1-step Markov |
 
 </div>
 
@@ -143,7 +143,7 @@ All three are **linear** + **memoryless beyond the previous round** → Bayesian
 </div>
 
 <!--
-Kareem. The probe is what unlocked everything and feeds straight into the Bayesian model class. R² near 1 for Mk1/Mk2 means the linear model is the right model. Mk3's lower R² is mostly because b≈0 makes the fit dominated by noise.
+Kareem. The probe is what unlocked everything and feeds straight into the Bayesian model class. R² near 1 for Mk1/Mk2 means the linear model is the right model. Mk3's R²=0.745 is real signal — slope is small (b≈0.14) and noise is higher (σ≈0.42), but the linear fit holds inside the legal £1–£15 range.
 -->
 
 ---
@@ -333,10 +333,10 @@ Coursework permits a "Multiple Leaders Approach" (`cwmanual.pdf` p.2). Our final
 
 **MK3 leader**
 
-- $b \approx 0.04$, **cap £15**
-- 3-day probe with narrow grid
-- Tight local price-search above cap
-- $u_L^\star \approx £53$ → saturates cap
+- $b \approx 0.14$, $\sigma \approx 0.42$, **strategy-space cap £15**
+- 3-day probe with narrow grid (all probes within cap)
+- Tight local price-search around vertex
+- $u_L^\star \approx £11.81$ — naturally inside cap
 
 </div>
 

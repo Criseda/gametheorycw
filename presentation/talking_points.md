@@ -6,7 +6,7 @@ Bullets are what to say, not what's on the slide. Each block sits inside the sli
 
 ## Slide 1 — Title (Andrew, 10 s)
 
-- "We're Group 21 — Andrew, Aditya, Laurentiu, Kareem."
+- "We're Group 21 — Andrew, Aditya, Cris, Kareem."
 - "Our project: a Stackelberg pricing leader for COMP34612."
 
 ---
@@ -43,8 +43,8 @@ Bullets are what to say, not what's on the slide. Each block sits inside the sli
 
 ## Slide 5 — Probe Discoveries (Kareem, 60 s)
 
-- Days 101–103: priced at £1, £25, £100 to force `u_L` spread.
-- MK1: `u_F = 2.02 + 0.75·u_L`, R² = 0.998. MK2: `u_F = 1.63 + 0.81·u_L`, R² = 1.000. MK3: near-flat slope, capped at £15.
+- Days 101–103: priced at extremes — up to £100 for MK1/MK2 (unbounded), capped at £15 for MK3 (strategy-space limit) — to force `u_L` spread.
+- MK1: `u_F = 2.02 + 0.75·u_L`, R² = 0.998. MK2: `u_F = 1.63 + 0.81·u_L`, R² = 1.000. MK3 (legal probe inside `[1, 15]`): `u_F = 1.14 + 0.14·u_L`, R² = 0.745, σ ≈ 0.42.
 - A second "memory probe" confirmed all three followers are 1-step Markov — they react only to today's `u_L`, no grudges, no rolling window.
 - Implication: a linear model with Bayesian linear regression is *provably the optimal model class* for this problem.
 - The probe is the cornerstone — without it, slope `b` is unidentifiable.
@@ -88,7 +88,7 @@ Bullets are what to say, not what's on the slide. Each block sits inside the sli
 - The coursework explicitly permits a multi-leader approach. Our final submission is three specialised leaders, one per follower.
 - MK1: tiny single-day probe, 4σ outlier gate — smooth follower, doesn't need much.
 - MK2: 3-day probe, tight 3σ gate, slope-clipped refit — outlier-prone, needs aggressive defence.
-- MK3: narrow probe, local price search above the £15 cap — unconstrained vertex sits at £53, so it always saturates.
+- MK3: narrow probe inside the £15 cap, local price search around the vertex — closed-form optimum is `u_L* ≈ £11.81`, naturally within the strategy-space cap. Higher noise than MK1/MK2 (σ ≈ 0.42) so we lean on the outlier gate.
 - A single global λ, probe schedule, and gate cannot serve all three. Specialisation buys us the right defences for each follower's noise profile.
 
 ---
