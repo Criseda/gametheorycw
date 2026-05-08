@@ -1,0 +1,358 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper, margin=2cm, top=2cm, bottom=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+% MiKTeX compatibility for older array.sty with newer colortbl.sty.
+\makeatletter
+\providecommand\insert@pcolumn{\insert@column}
+\makeatother
+
+% ---------- Colours (matching the deck) ----------
+\definecolor{navy}{HTML}{0B1F3A}
+\definecolor{accent}{HTML}{E8A33D}
+\definecolor{teal}{HTML}{3FB8AF}
+\definecolor{bodygrey}{HTML}{2D3748}
+\definecolor{lightgrey}{HTML}{718096}
+\definecolor{tablealt}{HTML}{F4F6F9}
+\definecolor{rowhighlight}{HTML}{FFF7E6}
+\definecolor{rulegrey}{HTML}{D2D7DE}
+
+% ---------- Hyperlinks ----------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=teal,
+    pdftitle={COMP34612 Group 21 Journal Report},
+    pdfauthor={Group 21}
+}
+
+% ---------- Section formatting ----------
+\titleformat{\section}
+    {\color{navy}\bfseries\Large}
+    {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+    {\color{navy}\bfseries\large}
+    {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+    {\color{accent}\bfseries\normalsize}
+    {}{0em}{}
+
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% ---------- Body text colour ----------
+\AtBeginDocument{\color{bodygrey}}
+
+% ---------- List spacing ----------
+\setlist[itemize]{leftmargin=1.2em, itemsep=2pt, topsep=4pt, parsep=0pt}
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\color{lightgrey}\small COMP34612 Group 21 Journal Report \quad | \quad Page \thepage}
+
+% ---------- Custom commands ----------
+\newcommand{\probelabel}[1]{\textbf{\color{navy}#1}}
+
+% =====================================================================
+\begin{document}
+
+% ============================================================
+% COVER PAGE
+% ============================================================
+\thispagestyle{empty}
+\vspace*{2cm}
+
+\begin{center}
+    {\color{navy}\bfseries\huge COMP34612 --- Journal Report\par}
+    \vspace{0.4cm}
+    {\color{lightgrey}\itshape\large Stackelberg Pricing Agent $\cdot$ Group 21 $\cdot$ 2025--26\par}
+\end{center}
+
+\vspace{1cm}
+
+\subsection*{Submission Information}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{12.4cm}@{}}
+    \textcolor{navy}{\textbf{Course:}} & COMP34612 --- Computational Game Theory \\
+    \textcolor{navy}{\textbf{Academic Year:}} & 2025--26 \\
+    \textcolor{navy}{\textbf{Group:}} & 21 \\
+    \textcolor{navy}{\textbf{Project:}} & Stackelberg Pricing Agent --- Robust Profit-Aware Bayesian Leader \\
+    \textcolor{navy}{\textbf{Presentation:}} & 6 May 2026, 3:00 pm \\
+\end{tabular}
+
+\vspace{0.8cm}
+
+\subsection*{Group Members}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{12.2cm}@{}}
+    \toprule
+    \rowcolor{navy}\textcolor{white}{\textbf{Name}} & \textcolor{white}{\textbf{Role}} \\
+    \midrule
+    \textbf{Andrew Robertson} & Lead Engineer \& Bayesian Inference \\
+    \rowcolor{tablealt} \textbf{Aditya Shah} & Optimisation, Sensitivity Analysis \& Presentation Lead \\
+    \textbf{Laurentiu-Cristian Preda} & Probe Design \& Experimental Harness \\
+    \rowcolor{tablealt} \textbf{Kareem Ali} & Robustness, Outlier Handling \& Per-Follower Specialisation \\
+    \bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+
+\vspace{0.6cm}
+\textit{\color{lightgrey}This is a single shared journal. Section 4 has individual reflections from each of us. The roles listed above were agreed by the group after the work was completed; they reflect where each member's contribution actually concentrated rather than a fixed assignment made at the start.}
+
+\newpage
+
+% ============================================================
+% 1. PROJECT OVERVIEW
+% ============================================================
+\section{Project Overview and Plan}
+
+\subsection{The Problem}
+The brief was straightforward on paper. Each day we (the leader) commit to a price $u_L$, the follower picks their own price $u_F = f(u_L) + \text{noise}$, and we make a profit of $\Pi = (u_L - 1) \cdot S_L$ with $S_L = 100 - 5u_L + 3u_F$. We get 100 days of historical data per follower and the marking runs from day 101 to day 130. Three followers we can see (MK1, MK2, MK3), three we can't (MK4--MK6, which are minor parameter tweaks of the visible three).
+
+The catch, which we did not fully appreciate at first, is that the follower's reaction $f$ is unknown and the historical data hides almost everything useful about it. The previous leader had basically been pricing at the same number every day, so there was nothing in the history to tell us how $f$ behaved at any other price. Spotting this took us a meeting and a half.
+
+\subsection{Initial Plan and Task Distribution}
+We picked a loose Agile-style setup because it had worked for some of us in other modules. Weekly meeting on a Tuesday in Kilburn, Discord for everything in between, and a shared GitHub repo where each experimental variant lived on its own branch. Nothing fancy, but it meant we could swap between ideas without anyone trampling on someone else's working code.
+
+We deliberately did not assign rigid roles at the start of the project. Each of us picked up whatever needed doing in the moment, with frequent pair work and code review traded across all four of us. The contribution areas on the cover page were agreed only after the work was finished, and they reflect where each member's work naturally concentrated rather than a brief assigned in week one. Looking back, the broad areas were as follows:
+\begin{itemize}
+    \item One member led the engineering, taking ownership of the Bayesian estimator, the recursive update code, and the live Colab integration we used to verify each iteration.
+    \item Another member led the optimisation work, including the closed-form Stackelberg vertex and the parabolic-flatness sensitivity analysis. The same member led the presentation and deck design.
+    \item A third member built the offline simulation harness, designed the probe sweeps that revealed the linear reaction structure, and conducted the literature review.
+    \item The fourth member led the robustness layer: the outlier gate, slope clipping, prior shrinkage, and the per-follower specialisation logic in the final submission.
+\end{itemize}
+
+The cover page maps each member to the corresponding area; section 4 contains individual reflections in which each member discusses their own contribution in more detail.
+
+% ============================================================
+% 2. MEETING LOG
+% ============================================================
+\section{Group Meeting Log}
+
+We started the project on 18 March and presented on 6 May, which gave us roughly seven weeks of work. We met formally about one and a half times a week on average; some weeks we had a single longer meeting, other weeks we needed two shorter ones to unblock something quickly. Most were Tuesday afternoons in Kilburn but we shifted around teaching schedules. The few sessions close to a deadline were online. Below is the formal log; ad-hoc Discord check-ins aren't included.
+
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{9.0cm}@{}}
+    \toprule
+    \rowcolor{navy}
+    \textcolor{white}{\textbf{Date}} & \textcolor{white}{\textbf{Location}} & \textcolor{white}{\textbf{Members}} & \textcolor{white}{\textbf{Main Outcomes / Tasks}} \\
+    \midrule
+    \endfirsthead
+
+    \rowcolor{navy}
+    \textcolor{white}{\textbf{Date}} & \textcolor{white}{\textbf{Location}} & \textcolor{white}{\textbf{Members}} & \textcolor{white}{\textbf{Main Outcomes / Tasks}} \\
+    \midrule
+    \endhead
+
+    18 Mar 2026 \emph{(Wed)} & Kilburn & All & \textbf{Project initiation.} Read coursework manual together; agreed on a Bayesian roadmap. Set up the GitHub repo and Discord channel. Discussed how to divide the workload and which areas each of us would focus on first. \\
+    \rowcolor{tablealt}
+    20 Mar 2026 \emph{(Fri)} & Kilburn & All & \textbf{EDA review.} Quick follow-up to go through the historical data together. $R^2$ near zero for all three followers, which we initially read as ``the followers are noisy.'' One teammate pushed back and pointed out that the leader prices in history barely moved. Decided we needed to probe the live engine ourselves. \\
+    24 Mar 2026 \emph{(Tue)} & Kilburn & All & Probe results came back over the weekend and we discussed them. All three followers turned out to be linear: $R^2$ of 0.998, 1.000, and 0.668. The 0.668 for MK3 is because it has a £15 price cap that we'd missed. Killed the neural-net and bandit ideas in this meeting; not justified given the data. \\
+    \rowcolor{tablealt}
+    27 Mar 2026 \emph{(Fri)} & Kilburn & All & \textbf{RLS baseline working.} The first leader was running on Colab: \pounds 75{,}924 over 30 days. Closed-form Stackelberg vertex was also derived and brought to the meeting. Plan for the next sprint: replace the uninformative RLS prior with a Bayesian one that actually uses the probe data. \\
+    2 Apr 2026 \emph{(Thu)} & Online & All & Bayesian agent shipped: +\pounds 297 over RLS, almost entirely from the informed prior. The team was walked through the parabolic-flatness analysis (biased intercept, 0.2\% profit loss). Looked at MK2 logs and noticed a £50 spike on Day 115 that had been quietly tanking our posterior. \\
+    \rowcolor{tablealt}
+    7 Apr 2026 \emph{(Tue)} & Kilburn & All & A proposal was put forward to score nearby prices by expected profit \emph{plus} posterior risk, instead of just taking the closed-form vertex. Quick implementation, +\pounds 142 on live Colab. Action taken to build an offline simulator so we could iterate without burning Colab quota. \\
+    10 Apr 2026 \emph{(Fri)} & Online & All & \textbf{Mock harness done.} 30-day run in 0.05 s, 30-seed Monte Carlo in 1.5 s. We ran a 3{,}795-cell parameter sweep over the forgetting factor $\lambda$ that evening. Several settings tied for best; we picked the one with the lowest variance. \\
+    \rowcolor{tablealt}
+    15 Apr 2026 \emph{(Wed)} & Kilburn & All & Robustness sprint. Added the 4$\sigma$ outlier gate, MAD-filtered prior, and slope clipping. The Day-115 MK2 spike that had been hurting us is now absorbed cleanly; Day 116 looks like nothing happened. Final +\pounds 258 over Bayesian. \\
+    21 Apr 2026 \emph{(Tue)} & Online & All & Long debate about whether to submit one global agent or three specialised ones. We tried both. The specialised trio (\texttt{RobustProfitBayesianMK1/MK2/MK3}) won the A/B by a clear margin; the manual permits this approach so we went with it. \\
+    \rowcolor{tablealt}
+    28 Apr 2026 \emph{(Tue)} & Online & All & Hidden-follower stress test. A 225-cell parameter perturbation grid was run covering $\Delta a \pm 0.5$ and $\Delta b \pm 0.2$ (matching what MK4--MK6 are likely to look like). Degradation was smooth; no cliff. Code frozen for submission. \\
+    2 May 2026 \emph{(Sat)} & Online & All & \textbf{Submission day.} Final code uploaded with the per-follower mapping in the readme. Re-ran live Colab verification: \pounds 76{,}479 reproduced. Started drafting the deck and the journal in parallel. \\
+    \rowcolor{tablealt}
+    6 May 2026 \emph{(Wed)} & Kilburn / venue & All & \textbf{Presentation day.} Completed a final rehearsal before the presentation. The first run was around 35 seconds over time, so the slide 5--8 script was shortened and some technical phrasing was simplified. Two further rehearsals brought the timing within the required window. The group also reviewed likely Q\&A topics and agreed who would cover modelling, optimisation, probing, and robustness. Final presentation delivered at 3 pm, followed by group Q\&A. \\
+    \bottomrule
+\end{longtable}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+
+% ============================================================
+% 3. METHOD AND ITERATION STORY
+% ============================================================
+\newpage
+\section{Method, Iteration, and Decisions}
+
+\subsection{Why We Probed}
+Our first instinct was to fit a regression to the 100 days of history, see what slope came out, and use that. We did exactly that. The slope estimate for MK1 came back at $0.04 \pm 0.31$, which we now know is roughly twenty times smaller than the real value of $0.75$. At the time we just thought the followers were really noisy.
+
+It took someone pointing out something obvious in our second meeting to unstick us: the historical leader prices all sat in a tiny window around \pounds 1.79. Of course the slope estimate was meaningless, there was almost no variation in the input variable to learn from. We started calling this the ``exploration fallacy'' and it became a bit of an in-joke for the rest of the project.
+
+The fix was to actually probe. We designed a sweep at extreme prices (\pounds 1, \pounds 10, \pounds 25, \pounds 50, \pounds 100) and ran it on the live engine. The results were almost embarrassingly clean: $R^2$ of 0.998 for MK1, 1.000 for MK2, and 0.668 for MK3 (where the £15 price cap pulls the fit down). All three followers were near-perfectly linear. This single afternoon of work changed the whole shape of the project.
+
+\subsection{Why Bayesian Linear Regression}
+Once we knew the reactions were linear, the choice of model was kind of forced on us. We briefly looked at neural nets and Thompson sampling (mostly because they had come up in lectures and felt fancier), but we couldn't justify either. The data is two-dimensional and almost noise-free; anything more complex than a linear fit would just be us showing off.
+
+What Bayesian regression buys you over plain RLS is the prior. The update equations are basically the same; the difference is whether you start from ``I know nothing'' or ``I have a reasonable guess.'' We had a reasonable guess (from the probe + history), so we used it. That single change accounts for most of the +\pounds 555 we beat the RLS baseline by.
+
+\subsection{Iteration Summary}
+Each round we added one principled piece, ran the A/B comparison on Colab, and kept it if it earned its place. We tried to avoid tuning parameters for the sake of tuning them.
+
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+    \toprule
+    \rowcolor{navy}
+    \textcolor{white}{\textbf{Iteration}} & \textcolor{white}{\textbf{Total Profit}} & \textcolor{white}{\textbf{What was added}} & \textcolor{white}{\textbf{Why}} \\
+    \midrule
+    RLS & \pounds 75{,}924 & Baseline & No prior; learns from scratch \\
+    \rowcolor{tablealt}
+    Bayesian & \pounds 76{,}221 & Informed prior & Use the probe data we already had \\
+    Profit Bayesian & \pounds 76{,}363 & Profit-aware local search & Hedge against parameter uncertainty \\
+    \rowcolor{rowhighlight}
+    \textbf{Robust Profit Bayesian} & \textbf{\pounds 76{,}479} & \textbf{Outlier gate + slope clipping} & \textbf{Survive the MK2 \pounds 50 spike} \\
+    \bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+
+The full progression includes a few dead ends we don't show in the table: a Thompson Sampling variant that under-performed, an Adaptive Probe approach that wasted profit on exploration, and a rolling cross-validation OLS that came out roughly tied with plain Bayesian. We mention these here because pretending we got it right first try would be a lie.
+
+\subsection{The Mock Harness --- A Quiet Win}
+About four weeks in we ran into Colab's quota limits. Each live run was eating minutes, and we wanted to test thousands of parameter combinations. So we built a small offline simulator that replayed our probe-discovered linear reactions with calibrated noise. A 30-day run takes under 0.05 seconds, a 30-seed Monte Carlo under 1.5 seconds. We used it to run a 3{,}795-simulation parameter sweep in about three minutes, then verified the winner live.
+
+In retrospect this was probably the most useful thing we built in the project. We've all said in our individual reflections that we'd do it in week one next time.
+
+\subsection{Per-Follower Specialisation}
+Our final submission is actually three different leaders, one per follower pair. The MK1-specific leader plays MK1 and its hidden cousin MK4, the MK2 leader plays MK2 and MK5, and the MK3 leader plays MK3 and MK6. The coursework manual explicitly allows this and we took advantage.
+
+The reason is that the three followers genuinely need different treatment. MK2 has rare extreme outliers and benefits from aggressive rejection; MK3 has tiny slope and a price cap that means the leader saturates; MK1 is well-behaved and doesn't really need any probing at all. We tried to find a single global agent that handled all three reasonably and the numbers were just worse. Specialisation won the live A/B.
+
+% ============================================================
+% 4. INDIVIDUAL REFLECTIONS
+% ============================================================
+\newpage
+\section{Individual Reflections}
+
+% ---- Andrew ----
+\subsection{Andrew Robertson}
+
+\subsubsection*{Summary of contributions}
+My primary contribution was the recursive Bayesian estimator at the core of the agent. I implemented the prior construction (using probe data supplied by Cris), the posterior update equations, and the adaptive forgetting factor that allowed the model to weight recent observations more heavily when residuals indicated drift. I also handled live Colab integration and ran the verification benchmarks that produced our final figure of \pounds 76{,}479. Alongside the technical work, I established the GitHub branching strategy that allowed each experimental variant to be developed in isolation and A/B tested cleanly against a known baseline.
+
+\subsubsection*{Reflection on group work}
+The discipline that made the project work, in my view, was the agreement that no change would be merged without an A/B benchmark against the current best agent. This eliminated the temptation to ship changes on the basis of how clean the mathematics looked or how the code felt; the live Colab numbers were the final arbiter. We rolled back two changes I had personally championed because they failed the A/B comparison, and although this was uncomfortable in the moment, it was the right decision in each case. The team's willingness to prioritise evidence over ownership is something I will try to bring to future group projects.
+
+\subsubsection*{Personal development}
+The most significant lesson I take from this project is that a well-chosen prior tends to outperform a more sophisticated inference procedure with an uninformative one. Our entire margin over the RLS baseline can be traced to a Bayesian prior that incorporated information we already possessed. If I were to start the project again, I would prioritise building Cris's offline mock harness in the first week rather than the fifth; we lost approximately two weeks of iteration capacity to Colab quota constraints that the harness would have removed entirely. I also spent longer than was warranted on a Thompson Sampling variant before accepting that it could not outperform a Bayesian model on a near-deterministic problem, and a closer reading of Sutton and Barto's chapter on multi-armed bandits would have shortened that detour considerably.
+
+% ---- Aditya ----
+\subsection{Aditya Shah}
+
+\subsubsection*{Summary of contributions}
+My main technical contribution was the closed-form Stackelberg vertex and the parabolic-flatness sensitivity analysis presented on slide 8. After we obtained Bayesian estimates of the reaction function parameters $(a, b)$, I derived the optimum analytically rather than relying on numerical optimisation, and I subsequently produced a Taylor-expansion argument that quantifies why a 66\%-biased intercept estimate translates to only a 0.2\% reduction in profit. This result justified several downstream design choices, including our willingness to ship with an imperfect prior and our decision to use a relatively cheap probe schedule rather than a more aggressive one.
+
+I also led the presentation. I designed the narrative arc of the deck, owned the visual style across all fifteen slides, and personally delivered slides 5 to 8. I wrote the spoken script, rehearsed it with the team across the morning of the presentation, and answered the majority of the questions on the optimisation side during the Q\&A.
+
+\subsubsection*{Reflection on group work}
+A particular strength of our team was the practice of resolving disagreements empirically rather than rhetorically. The clearest example was a substantive disagreement about whether to submit a single global leader (cleaner architecture, simpler code) or three specialised leaders (better measured performance). Rather than debating the merits, we built both versions and ran them on Colab. The specialised trio won by a clear margin, and the conversation closed itself. I think this practice is generalisable beyond this coursework, and I plan to use it in future technical group settings.
+
+I would also note that the team maintained a healthy attitude towards negative results. We tried Thompson Sampling, Adaptive Probe, and Rolling CV OLS, all of which underperformed our Bayesian baseline; we kept these in the final deck rather than hiding them. I think this strengthened rather than weakened our presentation.
+
+\subsubsection*{Personal development}
+I found the parabolic-flatness derivation to be the most personally rewarding part of the project. It is a result in which a small piece of mathematics explains a surprising empirical observation, and I expect to remember it long after the coursework is graded. From the presentation side, I learned that technical density is not the same as clarity. My first draft of the spoken script for slides 5 to 8 contained phrases such as ``auto-correlated probe sequences with zero residual structure''---technically accurate but unsuited to spoken delivery. Rewriting the script for the presentation forced me to separate written rigour from spoken communication, and I would write the spoken script alongside the slide content rather than after it next time.
+
+% ---- Cris ----
+\subsection{Laurentiu-Cristian Preda}
+
+\subsubsection*{Summary of contributions}
+My contribution had two main components. The first was the active probe sweep that revealed the linear structure of the three followers' reaction functions. This was a relatively small piece of code, but its impact on the project was substantial: it determined our choice of model class and shaped every subsequent design decision. The second was the offline mock harness, which replays the probe-discovered linear reactions with calibrated noise and allowed us to run thousands of A/B comparisons without exhausting our Colab quota. A 30-day simulation runs in under 0.05 seconds and a 30-seed Monte Carlo in under 1.5 seconds.
+
+In addition, I conducted the literature review. Five papers are cited in the deck: Ljung and Söderström for the recursive least squares formulation, von Stackelberg for the leader-follower equilibrium framework, Bishop chapter 3 for Bayesian linear regression and informed-prior design, Conitzer and Sandholm for the model-then-optimise pipeline, and Sutton and Barto chapter 2 for the explore-then-exploit schedule. Each paper is cited because it informed a specific design choice, rather than for breadth alone.
+
+\subsubsection*{Reflection on group work}
+Coming into the project, I expected the modelling to be the most difficult part. In retrospect, the most difficult part was correctly characterising the data: recognising that the historical record was uninformative because of the small variance of the leader's price, and that the apparent randomness of the followers was an artefact of this uninformative input rather than a property of the followers themselves. Identifying this in our second meeting, and proposing the active probe sweep that followed, was the most consequential contribution I made during the project.
+
+The team functioned well in part because no member was protective of their own code. When Kareem identified a bug in the probe schedule, he corrected it directly without requiring a discussion. This kind of low-friction collaboration substantially accelerated the work.
+
+\subsubsection*{Personal development}
+The principal lesson I take from this project is the importance of empirical investigation over intuition, particularly in regimes where the available data is small or unrepresentative and intuition tends to mislead with high confidence. Given more time, I would have conducted a more rigorous analysis of memory effects in the followers' reactions. We confirmed the 1-step Markov property using a small experiment, but a longer auto-correlation study would have strengthened that justification. I would also begin the literature review earlier in the project schedule. I started it relatively late, with the consequence that several design choices were independently re-derived before the corresponding paper was located.
+
+% ---- Kareem ----
+\subsection{Kareem Ali}
+
+\subsubsection*{Summary of contributions}
+I was responsible for the robustness layer of the agent. This includes the 4$\sigma$ predictive-distribution outlier gate that catches the Day-115 MK2 spike, the slope-clipping step in the posterior refit, the median-and-MAD-filtered prior that down-weights historical outliers, and the per-follower specialisation logic that produced our final \texttt{RobustProfitBayesianMK1/MK2/MK3} trio. I also designed and executed the hidden-follower stress test on slide 12, which uses a 225-cell parameter perturbation grid to demonstrate that the agent degrades smoothly under the kind of parameter shifts that MK4--MK6 are likely to introduce.
+
+\subsubsection*{Reflection on group work}
+The team was, in practical terms, the easiest group I have worked with on a substantive technical project. Drew integrated my pull requests within a day on most occasions; Cris's harness made it possible to sweep parameters such as the outlier-gate threshold without burning Colab quota; Aditya consistently raised the question of whether our measured improvements were statistically meaningful. Coordination overhead was low throughout.
+
+The component I am most proud of is the outlier gate. Prior to its introduction, the Day-115 MK2 spike would corrupt the posterior for the remainder of the run, with profit per day dropping and never recovering. After the gate was added, Day 116 looks essentially indistinguishable from a run in which the spike never occurred. Observing a failure mode disappear after a single principled intervention was one of the more satisfying experiences I had during the project.
+
+\subsubsection*{Personal development}
+The broader lesson I take from this work is that robustness is rarely the product of a single well-chosen filter. It typically requires several mutually-supporting safeguards, each tied to a specific failure mode that has been empirically observed rather than hypothetically anticipated. Adding mechanisms because the model ``feels'' as though it needs them tends to add parameters without adding robustness; adding them in response to observed failures is engineering. Given more time, I would explore Bayesian model averaging across competing parametric forms (linear, mildly non-linear, piecewise). The followers we faced were sufficiently linear that a single linear model was adequate, but I suspect MK4--MK6 may exhibit small non-linearities that an ensemble would absorb more gracefully than a single fit.
+
+% ============================================================
+% 5. WHAT WE WOULD DO DIFFERENTLY
+% ============================================================
+\newpage
+\section{Difficulties and What We Would Do Differently}
+
+\subsection{Difficulties Faced and How We Overcame Them}
+\begin{itemize}
+    \item \textbf{The historical data was actively misleading.} Our first regression on history gave us a slope estimate twenty times too small, and we initially blamed the noise. The fix was Cris noticing that the leader prices in the history barely varied, so we just had to probe the live engine directly. Took us about a week and a half to figure this out.
+    \item \textbf{The MK2 \pounds 50 spike on Day 115.} A single observation was enough to wreck our posterior and tank profits for the rest of the run. Kareem's 4$\sigma$ predictive-distribution outlier gate fixed it cleanly. We tested with $3\sigma$ and $5\sigma$ first; $4\sigma$ was the empirical winner.
+    \item \textbf{Colab quota limits.} We were running through our quota fast and waiting in queues for runs to start. Cris's offline mock harness solved this by running 30-day simulations in under 0.05s, so we could do a 3{,}795-cell sweep in three minutes locally. Should have been built earlier.
+    \item \textbf{One agent didn't work for all three followers.} The followers behave too differently: MK2 needs aggressive outlier rejection, MK3 has a price cap, MK1 is well-behaved. We spent some time trying to find a universal agent before accepting that specialising was just better. The manual permits it; we used the option.
+\end{itemize}
+
+\subsection{What We Would Do Differently}
+\begin{itemize}
+    \item Build the simulator before the agent. The mock harness was the highest-leverage thing in the project and we built it in week five instead of week one.
+    \item Read the literature before writing code. We re-derived a couple of standard results from scratch before realising they were in Bishop or Sutton \& Barto.
+    \item Probe more aggressively at the start. We were initially a bit precious about ``wasting'' profit on probe days. The information value massively outweighed the cost.
+    \item Write the spoken script alongside the slides, not after. Aditya's first script needed substantial rewriting for delivery; doing both in parallel would have caught the jargon issues earlier.
+    \item Time-box the dead ends. We spent maybe a week on Thompson Sampling before fully accepting it wasn't going to work on a near-deterministic problem. A 2-day time-box would have got us the same conclusion much faster.
+\end{itemize}
+
+\subsection{Feedback on the Coursework Style}
+One thing we enjoyed about the coursework was that it felt open-ended without being vague. Within our group, and even across the wider cohort, people initially talked about very different ideas: bandits, neural networks, probing strategies, Bayesian updates, and direct optimisation. Over time, many of us seemed to converge towards similar conclusions because the evidence pushed us there. That made the project feel less like following a fixed recipe and more like doing a small piece of research. It also made us realise that this coursework, and really a lot of computational game theory, can be applied in so many different cool ways: pricing, auctions, platform competition, negotiation, and any setting where one decision-maker has to reason strategically about another.
+
+% ============================================================
+% 6. SIGNATURES
+% ============================================================
+\section{Group Member Confirmations}
+
+Each of us confirms below that the description of the method, the meeting log, and our individual contributions as recorded in this journal are accurate.
+
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{11.2cm}@{}}
+    \toprule
+    \rowcolor{navy}
+    \textcolor{white}{\textbf{Member}} & \textcolor{white}{\textbf{Confirmation}} \\
+    \midrule
+    Andrew Robertson & I confirm the above description and my contribution. \\
+    \rowcolor{tablealt}
+    Aditya Shah & I confirm the above description and my contribution. \\
+    Laurentiu-Cristian Preda & I confirm the above description and my contribution. \\
+    \rowcolor{tablealt}
+    Kareem Ali & I confirm the above description and my contribution. \\
+    \bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+
+\vspace{1cm}
+
+\begin{center}
+    \textit{\color{lightgrey}--- Group 21, COMP34612, 2025--26 ---}
+\end{center}
+
+\end{document}
