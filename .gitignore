@@ -218,3 +218,15 @@ otherTeam'sdata.jpg
 
 # tool-generated
 CLAUDE.md
+AGENTS.md
+
+# Powerpoint
+~$*.pptx
+
+# Latex intermediate files
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out

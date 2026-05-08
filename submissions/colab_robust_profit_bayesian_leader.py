@@ -1,16 +1,14 @@
 """
 ROBUST PROFIT BAYESIAN LEADER — COLAB SCRIPT
 --------------------------------------------
-Copy this whole file into a new code cell in the COMP34612 Colab notebook.
+
 
 Use the classes by follower:
   - RobustProfitBayesianMK1 for MK1
   - RobustProfitBayesianMK2 for MK2
   - RobustProfitBayesianMK3 for MK3
 
-This is the best Bayesian-family portfolio measured so far. It deliberately
-excludes rolling OLS and keeps a regularised Bayesian response model with
-profit-aware price selection.
+This is the best Bayesian-family portfolio measured so far.
 """
 
 import numpy as np
